@@ -3,8 +3,8 @@
 import base64
 import json
 import os
-from pathlib import Path
 import urllib.request
+from pathlib import Path
 
 
 def save(path, item):
@@ -12,7 +12,7 @@ def save(path, item):
     Path(path).write_text(json.dumps(item, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
 
 
-def ask(prompt, observation, image_path, folder, seed=23):
+def ask(prompt, observation, image_path, folder, seed=23, *, schema=None):
     folder.mkdir(parents=True, exist_ok=True)
     text = json.dumps(observation, ensure_ascii=False, allow_nan=False)
     request = dict(
@@ -22,6 +22,11 @@ def ask(prompt, observation, image_path, folder, seed=23):
         temperature=0,
         response_format={"type": "json_object"},
     )
+    if schema is not None:
+        request["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {"name": "answer", "strict": True, "schema": schema},
+        }
     save(
         folder / "request.json",
         dict(**request, system=prompt, observation=observation, image=image_path.name),
@@ -131,9 +136,7 @@ def validate_lift(program, scene, goal):
     names = ("forward", "height", "yaw_deg")
     g1 = scene.get("robot") == "g1_o6"
     _only(grip, names + ("pitch_deg", "roll_deg"), names)
-    ranges = (
-        [(-0.1, 0.04), (-0.03, 0.07), (-40.0, 12.0)] if g1 else [(0, 0.03), (0, 0.025), (-12.0, 4.0)]
-    )
+    ranges = [(-0.1, 0.04), (-0.03, 0.07), (-40.0, 12.0)] if g1 else [(0, 0.03), (0, 0.025), (-12.0, 4.0)]
     for k, bounds in zip(names, ranges):
         _number(grip[k], *bounds)
     _number(grip.get("pitch_deg", 0.0), -30.0, 45.0)

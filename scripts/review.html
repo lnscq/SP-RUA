@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SP-RUA · 实验回放</title>
+<style>
+:root{--ink:#152b31;--mute:#526872;--line:#d8e2e2;--teal:#006858;--ok:#0c8a73;--amber:#f7bd59;--miss:#dfe7eb;--paper:#f5f8f7;color-scheme:light}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans CJK SC",sans-serif;margin:0 auto;max-width:1670px;padding:28px 3vw 56px}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}header,.links,.row,.controls,.actions,.tabs,.stats,.legend,.sectionTitle{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header,.row,.sectionTitle,.actions{justify-content:space-between}
+header{font-size:14px;font-weight:620;color:var(--teal);padding-bottom:17px;border-bottom:1px solid var(--line)}
+h1{margin:22px 0 6px;letter-spacing:-.04em;font-size:clamp(26px,2.3vw,38px);line-height:1.3}
+p{margin:4px 0 12px;color:var(--mute)}.stats{margin:24px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stats>div,#watch,.browse{background:white;border-radius:16px;border:1px solid var(--line);padding:18px 20px;min-width:0}
+.stats>div:first-child{background:#113b3a;color:#fff;border-color:#113b3a}.stats>div:first-child span{color:#c2eee4}.stats span{color:var(--mute);font-size:14px}
+.stats b{display:block;margin-top:7px;font-size:clamp(18px,1.62vw,27px);line-height:1.18;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(330px,1fr);gap:18px;align-items:start}
+button,select,input{background:white;border-radius:8px;font:inherit;cursor:pointer;padding:8px 11px;color:var(--ink);border:1px solid #c6d4d6;line-height:1.35}
+input{cursor:text;min-width:80px;max-width:100%}button:hover,select:hover{border-color:var(--teal);background:var(--paper)}button:disabled{opacity:.4;cursor:auto}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3454bd;outline-offset:2px}
+.tabs{gap:5px;background:#edf3f1;border-radius:10px;padding:4px}.tabs button{background:transparent;border:0;font-weight:630;font-size:14px;color:var(--mute)}
+.tabs button.active{background:white;color:var(--teal);box-shadow:0 1px 4px #29494919}
+#count{color:var(--mute);font-size:13px}.controls{gap:8px;margin:16px 0 12px;font-size:14px}
+.controls input{flex:1 1 130px}.legend{color:var(--mute);font-size:12px;margin:10px 0}.legend span{display:flex;align-items:center;gap:6px}
+i{display:inline-block;width:11px;height:11px;border-radius:3px}.pass{background:var(--ok)!important}.partial{background:var(--amber)!important}.miss{background:var(--miss)!important}
+#watch{position:sticky;top:14px}#watch h2{font-size:20px;line-height:1.36;margin:12px 0 6px}
+.eyebrow{font-weight:640;color:var(--teal);font-size:13px}video{border-radius:10px;background:#102027;width:100%;aspect-ratio:16/9;display:block;margin-top:16px}
+#detail{font-size:14px;color:var(--ink);margin:10px 0;overflow-wrap:anywhere}.actions{gap:6px;font-size:13px;padding-top:12px;border-top:1px solid var(--line)}
+#watch p{font-size:14px;overflow-wrap:anywhere}.small{font-size:12px;color:var(--mute)}
+.actions button{padding:7px 10px}.actions div{display:flex;gap:6px}#videoError{color:#a74319}
+#table{overflow-x:auto}#table table{font-size:12px;width:100%;min-width:640px;border-spacing:3px 4px;table-layout:fixed;font-variant-numeric:tabular-nums}
+th{font-size:11px;font-weight:500;color:var(--mute)}th:first-child{width:29%;text-align:left}th:last-child{width:44px}td{padding:0;text-align:center}
+td:first-child{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding-right:4px}
+td:last-child{font-weight:650;font-size:12px}td.section{font-size:14px;color:var(--teal);padding:13px 0 5px;text-align:left;font-weight:650}
+.cell{display:block;border:0;border-radius:4px;width:100%;padding:0;min-height:23px;position:relative}
+.cell:hover{box-shadow:inset 0 0 0 2px var(--ink)}.cell.dev:after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px white}
+.cell.here{outline:2px solid #182c32;outline-offset:1px}.cell.hidden{opacity:.16;pointer-events:none}
+.list{display:flex;justify-content:space-between;text-align:left;align-items:center;width:100%;border-radius:0;border:0;border-top:1px solid var(--line);gap:10px;padding:12px 8px}
+.list strong{overflow-wrap:anywhere;font-size:14px}.list small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere;margin-top:4px}.list.here{background:#e7f7f2;border-radius:9px}
+.list span+span{white-space:nowrap;font-size:13px;color:var(--teal)}.list i{margin-right:7px}
+#empty{padding:32px 8px}#foot{margin:20px 0 0}.controls select[hidden],#watch[hidden],.legend[hidden],#table[hidden]{display:none}
+@media(max-width:1100px){body{padding:16px 2.5vw}main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#watch{grid-row:1;position:static}#watch video{max-height:45vh;object-fit:contain}.stats>div,.browse,#watch{padding:15px}.links{font-size:12px}}
+@media(max-width:520px){.stats>div{padding:12px 9px}.stats b{font-size:16px}.stats span{font-size:12px}input,select{font-size:14px}.controls select{max-width:48%}.stats{margin:15px 0}.controls{gap:6px}header{padding-bottom:12px}#watch{padding:12px}h1{margin-top:15px}}
+</style>
+<header><div id="label"></div><nav class="links" id="links"></nav></header>
+<h1 id="heading"></h1><p id="summary"></p>
+<div class="stats" id="cards"></div>
+<main>
+<section class="browse">
+  <div class="row"><div id="tabs" class="tabs"></div><div id="count" aria-live="polite"></div></div>
+  <div class="controls">
+    <select id="group" aria-label="类别"></select><select id="phase" aria-label="技能"></select>
+    <select id="outcome" aria-label="结果"></select><input type="search" id="search" placeholder="搜任务、编号或动作" aria-label="搜索">
+    <button id="reset">重置</button>
+  </div>
+  <div class="legend" id="legend">
+    <span><i class="pass"></i>完成</span><span><i class="partial"></i>部分完成</span><span><i class="miss"></i>未完成</span>
+    <span>● 开发场景</span><span>列号对应初始场景</span>
+  </div>
+  <div id="table"></div><div id="list"></div>
+  <div id="empty" hidden>没有匹配的回放。请调整筛选条件。</div>
+</section>
+<aside id="watch">
+  <div id="key" class="eyebrow"></div><h2 id="name"></h2>
+  <p id="caption"></p>
+  <video id="film" controls playsinline preload="metadata" aria-label="实验回放"></video>
+  <p hidden id="videoError">无法播放本地视频。请保留 videos 目录，或单独打开 MP4。</p>
+  <div id="detail"></div>
+  <div class="actions"><div><button id="prev">上一场</button><button id="next">下一场</button></div><a id="direct" target="_blank">打开 MP4</a><a id="meta" target="_blank">详细判据</a></div>
+  <p id="foot" class="small"></p>
+</aside>
+</main>
+<script id="payload" type="application/json">__REVIEW_DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('payload').textContent)
+const $=id=>document.getElementById(id)
+const add=(host,tag,txt,cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;host.appendChild(e);return e}
+const tone=r=>r.tag==='完成'?'pass':r.tag==='部分完成'?'partial':'miss'
+const title=r=>[r.key,r.title,r.scene?'场景 '+r.scene:'',r.phase,r.tag,r.dev?'开发场景':''].filter(Boolean).join(' · ')
+const opts=(id,name,field)=>{const el=$(id);el.replaceChildren();add(el,'option',name).value='';for(const key of new Set(base.map(r=>r[field])))add(el,'option',key).value=key;el.hidden=el.options.length<3}
+let base=[],visible=[],current=null,tab='',buttons=new Map()
+$('heading').textContent=data.header
+document.title=data.header+' · SP-RUA'
+for(const field of ['label','summary'])$(field).textContent=data[field]
+for(const [name,path] of data.links)add($('links'),'a',name).href=path
+for(const [name,num] of data.cards){let card=add($('cards'),'div','');add(card,'span',name);add(card,'b',num)}
+for(const t of data.tabs){const b=add($('tabs'),'button',t+'  '+data.items.filter(i=>i.kind===t).length);b.onclick=()=>switchTo(t);b.dataset.group=t}
+function select(r,focus=false){
+  $('watch').hidden=!r
+  if(current&&buttons.get(current))buttons.get(current).classList.remove('here')
+  current=r
+  if(!r){$('film').pause();return}
+  const b=buttons.get(r)
+  if(b)b.classList.add('here')
+  $('key').textContent=[r.key,r.group,r.scene?'场景 '+r.scene:'',r.dev?'开发场景':''].filter(Boolean).join('　/　')
+  $('name').textContent=r.title
+  $('caption').textContent=r.subtitle
+  $('detail').textContent=r.phase+'　·　'+r.tag+'　·　'+r.detail
+  $('direct').href=r.video
+  $('meta').hidden=!r.meta
+  if(r.meta)$('meta').href=r.meta
+  $('videoError').hidden=true
+  $('film').src=r.video
+  const idx=visible.indexOf(r)
+  $('prev').disabled=idx<1
+  $('next').disabled=idx===visible.length-1
+  $('foot').textContent=tab==='评测'?'全身视角仅在事后生成。视频保留到任务判停帧，末帧停留约一秒。':'练习和开发对照单独保存，不计入完整评测。'
+  if(focus&&window.innerWidth<=1100)$('watch').scrollIntoView({block:'start',behavior:'smooth'})
+}
+function button(host,r,enabled,matrix){
+  const b=add(host,'button','',matrix?'cell '+tone(r)+(r.dev?' dev':''):'list')
+  b.title=title(r)
+  b.setAttribute('aria-label',b.title)
+  if(!enabled){b.classList.add('hidden');b.disabled=true;return}
+  b.onclick=()=>select(r,true)
+  buttons.set(r,b)
+  if(!matrix){let name=add(b,'span','');add(name,'strong',r.title);add(name,'small',r.key+'　·　'+r.group+'　·　'+r.phase);let status=add(b,'span','');add(status,'i','',tone(r));add(status,'span',r.tag)}
+}
+function render(){
+  const query=$('search').value.trim().toLowerCase()
+  visible=base.filter(r=>(!$('group').value||$('group').value===r.group)&&(!$('phase').value||$('phase').value===r.phase)&&(!$('outcome').value||$('outcome').value===r.tag)&&[r.title,r.key,r.subtitle,r.group,r.phase,r.reason,r.task,r.video].join(' ').toLowerCase().includes(query))
+  $('count').textContent=visible.length+' / '+base.length+' 场'
+  $('empty').hidden=visible.length>0
+  for(const id of ['list','table'])$(id).replaceChildren()
+  $('legend').hidden=tab!=='评测'
+  buttons.clear()
+  if(tab==='评测'&&visible.length){
+    const table=add($('table'),'table','')
+    const tr=add(table,'tr','')
+    add(tr,'th','任务')
+    for(let i=0;i<20;i++)add(tr,'th',String(i).padStart(2,'0'))
+    add(tr,'th','达成')
+    const chosen=new Set(visible)
+    let group=''
+    const ordered=[]
+    for(const task of new Set(visible.map(r=>r.task))){
+      const rows=base.filter(r=>r.task===task)
+      const r=rows[0]
+      if(r.group!==group){group=r.group;let h=add(add(table,'tr',''),'td',group,'section');h.colSpan=22}
+      const row=add(table,'tr','')
+      add(row,'td',r.key+'  '+r.title).title=r.title
+      for(const cell of rows){button(add(row,'td',''),cell,chosen.has(cell),true);if(chosen.has(cell))ordered.push(cell)}
+      const shown=rows.filter(v=>chosen.has(v))
+      add(row,'td',shown.filter(t=>t.tag==='完成').length+'/'+shown.length)
+    }
+    visible=ordered
+  }else{for(const r of visible)button($('list'),r,true,false)}
+  select(visible.includes(current)?current:visible.find(r=>r.tag==='完成'&&!r.dev)||visible[0])
+}
+function switchTo(t){
+  tab=t;base=data.items.filter(i=>i.kind===t);current=null
+  for(const e of $('tabs').children)e.classList.toggle('active',e.dataset.group===t)
+  opts('group','全部类别','group');opts('phase',t==='评测'?'两种路线':'全部阶段','phase');opts('outcome','全部结果','tag')
+  $('search').value=''
+  render()
+}
+$('film').onerror=()=>{$('videoError').hidden=false}
+$('prev').onclick=()=>select(visible[visible.indexOf(current)-1])
+$('next').onclick=()=>select(visible[visible.indexOf(current)+1])
+$('reset').onclick=()=>switchTo(tab)
+for(const id of ['group','phase','outcome'])$(id).onchange=render
+$('search').oninput=render
+switchTo(data.tabs[0])
+</script>
+</html>

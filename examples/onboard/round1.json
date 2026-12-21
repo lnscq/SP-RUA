@@ -1,0 +1,125 @@
+{
+  "format": "relative-skills-v1",
+  "skills": [
+    {
+      "actions": [
+        "push"
+      ],
+      "shape": [
+        {
+          "width_m": 0.5,
+          "aspect": 0.12
+        }
+      ],
+      "weights": {
+        "0/reach": 0.0,
+        "0/along": 0.0,
+        "0/side": 0.0,
+        "0/depth": 0.0,
+        "0/width": 0.0,
+        "0/travel": 0.0,
+        "0/steer": 0.0,
+        "0/stride": 0.0
+      }
+    },
+    {
+      "actions": [
+        "pull",
+        "sweep"
+      ],
+      "shape": [
+        {
+          "width_m": 0.1258,
+          "aspect": 0.7356
+        },
+        {
+          "width_m": 0.06,
+          "aspect": 1.71
+        }
+      ],
+      "weights": {
+        "0/reach": 0.681559,
+        "0/along": -0.925593,
+        "0/side": -0.418724,
+        "0/depth": 0.154263,
+        "0/roll": 0.314382,
+        "0/pitch": -0.11944,
+        "0/travel": -0.983922,
+        "0/bend": 0.633776,
+        "1/along": 0.707983,
+        "1/side": 0.351401,
+        "1/depth": 0.31487,
+        "1/pitch": 0.702931,
+        "1/reach": -0.6088,
+        "1/travel": -0.066342,
+        "1/roll": -0.114413,
+        "1/bend": 0.44303
+      }
+    },
+    {
+      "actions": [
+        "kick"
+      ],
+      "shape": [
+        {
+          "width_m": 0.2076,
+          "aspect": 1.0
+        }
+      ],
+      "weights": {
+        "0/side": 0.0,
+        "0/travel": 0.0,
+        "0/steer": 0.0,
+        "0/stride": 0.0,
+        "0/swing": 0.0,
+        "0/speed": 0.0
+      }
+    },
+    {
+      "actions": [
+        "fold_down"
+      ],
+      "shape": [
+        {
+          "width_m": 0.3349,
+          "aspect": 0.6948
+        }
+      ],
+      "weights": {
+        "0/reach": 0.0,
+        "0/along": 0.0,
+        "0/side": 0.0,
+        "0/depth": 0.0,
+        "0/roll": 0.0,
+        "0/pitch": 0.0,
+        "0/travel": 0.0,
+        "0/bend": 0.0
+      }
+    },
+    {
+      "actions": [
+        "carry"
+      ],
+      "shape": [
+        {
+          "width_m": 0.0611,
+          "aspect": 2.5035
+        }
+      ],
+      "weights": {
+        "0/reach": 0.055233,
+        "0/along": -0.741541,
+        "0/side": -0.200172,
+        "0/depth": 0.814278,
+        "0/pitch": -0.366453,
+        "0/bend": 0.970637,
+        "0/grip": -0.735251,
+        "0/thumb": 0.2698,
+        "0/lift": 0.317467,
+        "0/place_x": -0.861995,
+        "0/place_y": 0.626445,
+        "0/turn": -0.808126
+      }
+    }
+  ]
+}
