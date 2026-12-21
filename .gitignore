@@ -28,3 +28,7 @@ references/g1/unitree_ros/
 *.tar*
 *.zip
 *.part
+references/sparse6d.json
+references/box.json
+
+references/*.bin.gz

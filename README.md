@@ -2,6 +2,8 @@
 
 对 [SparseToBody](https://arxiv.org/abs/2612.09664) 的独立仿真实现。使用宇树 G1 和两只灵心 LinkerHand O6，也支持 RP1 与 DH116S。包含规划、动作编译、冻结策略推理、MuJoCo 仿真、任务评分、视频生成和跟踪器训练代码。
 
+[五项结果与复跑步骤](docs/locoman.md) · [训练与导出](docs/training.md) · [实际接触提示](prompts/locoman/contact.json)
+
 ## 控制流程
 
 1. Qwen3-VL-8B-Instruct 从图像和指令生成 DSL。可选的上层规划器只需提供接触建议。
@@ -39,23 +41,25 @@
 ```bash
 source local_env.sh
 python3 -m pip install --target .local/pkgs -r requirements.txt
-python3 scripts/fetch_assets.py --meshes
+python3 scripts/prepare.py rp1
 python3 -m s2b run --robot rp1 --out results/demo_rp1
 ```
 
-G1 需要 mjlab 的 G1 XML 和网格、Unitree 裸腕 URDF、Linker O6 模型、电机参考实现及本地部署权重。五任务另需 [LocoMan](https://github.com/LocoManBench/LocoMan) 代码和场景数据。模型和场景准备好后可运行下列命令。
+### G1 与 O6
+
+机器人和 [LocoMan](https://github.com/LocoManBench/LocoMan) 场景可用 `python3 scripts/prepare.py g1 locoman` 获取。脚本使用固定版本和 SHA-256 校验，按需下载。原实验的 G1 权重未上传。如已有完整本地输入，可用下列命令从本地复制并验证所有输入。将 `INPUT_ROOT` 设为包含 vendor、references、checkpoints 的目录。也可按[训练与导出](docs/training.md)得到新权重。
 
 ```bash
+python3 scripts/prepare.py rp1 g1 locoman checkpoints --mirror "$INPUT_ROOT"
 python3 -m s2b run --robot g1 --out results/demo_g1
 python3 -m s2b.locoman.scene
-# 另一个终端运行 bash scripts/serve_local.sh
-python3 -m s2b.locoman.ground
-python3 -m s2b.locoman.library --hints
-python3 -m s2b.locoman.audit results/locoman/guided
-python3 scripts/render_locoman.py --group guided --join results/five.mp4
+python3 -m s2b.locoman.examples
+python3 -m s2b.locoman.audit results/locoman/examples
+python3 scripts/render_locoman.py --group examples --join results/five.mp4
+python3 -m pytest -q tests
 ```
 
-`--hints` 使用仓库里的人工接触提示。去掉该选项只用动作库。外部规划器可按 `prompts/locoman/contact.json` 的格式提供每题一段文本，使用 `--contacts 文件路径` 读入。该接口无需高层模型参与每个关节控制周期。实验性 `--supervisor` 允许同一个本地 8B 先提出接触建议。上述 5/5 使用人工提示。
+`examples` 仅复用五份模型输出，仍会从头计算关节控制和环境物体运动。需要新的图像规划时请看[视觉模型配置](docs/locoman.md#让模型生成新计划)。可用 `--hints` 读入人工接触提示，或用 `--contacts` 读取外部高层模型给出的建议。实验性 `--supervisor` 由同一个 8B 先写建议，尚未跑完五项。
 
 ## 来源
 
