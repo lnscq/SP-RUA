@@ -1,0 +1,90 @@
+{
+  "actions": {
+    "face_cart": {
+      "op": "walk",
+      "period": 0.52,
+      "rise": 0.045,
+      "steps": 5,
+      "swing": 0.025,
+      "tau": 0.27,
+      "to": [
+        0.08,
+        0,
+        0
+      ]
+    },
+    "lower_both_arms": {
+      "left": [
+        0.26,
+        0.28,
+        0.65,
+        0,
+        55,
+        0
+      ],
+      "op": "pose",
+      "right": [
+        0.26,
+        -0.28,
+        0.65,
+        0,
+        55,
+        0
+      ],
+      "sec": 1.2
+    },
+    "reach_handle_with_both_hands": {
+      "body": [
+        -0.023,
+        0,
+        0.02,
+        10,
+        0
+      ],
+      "left": [
+        0.4,
+        0.15,
+        0.995,
+        0,
+        10,
+        0
+      ],
+      "op": "pose",
+      "right": [
+        0.4,
+        -0.15,
+        0.995,
+        0,
+        10,
+        0
+      ],
+      "sec": 1.3
+    },
+    "walk_backward_arms_fixed": {
+      "arms": "fixed",
+      "op": "walk",
+      "steps": 4,
+      "tau": 0.27,
+      "to": [
+        -0.24,
+        0,
+        0
+      ]
+    },
+    "walk_forward_arms_fixed": {
+      "arms": "fixed",
+      "op": "walk",
+      "rise": 0.06,
+      "steps": 11,
+      "tau": 0.27,
+      "to": [
+        1.27,
+        0,
+        0
+      ]
+    }
+  },
+  "scope": "scene_10",
+  "source": "manual workspace calibration, one primitive per entry",
+  "task": "cart"
+}

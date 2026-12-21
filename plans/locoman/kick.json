@@ -1,0 +1,62 @@
+{
+  "actions": {
+    "dribble_center_lane": {
+      "op": "walk",
+      "rise": 0.065,
+      "steps": 17,
+      "tau": 0.27,
+      "to": [
+        2.1,
+        0.05,
+        0
+      ]
+    },
+    "dribble_left_lane": {
+      "op": "walk",
+      "rise": 0.065,
+      "steps": 17,
+      "tau": 0.27,
+      "to": [
+        2.1,
+        0.49,
+        0
+      ]
+    },
+    "dribble_right_lane": {
+      "op": "walk",
+      "rise": 0.065,
+      "steps": 17,
+      "tau": 0.27,
+      "to": [
+        2.1,
+        -0.49,
+        0
+      ]
+    },
+    "sidestep_right": {
+      "lead": "right",
+      "op": "walk",
+      "steps": 4,
+      "tau": 0.27,
+      "to": [
+        0.1,
+        -0.4,
+        0
+      ]
+    },
+    "stop_before_ball": {
+      "op": "walk",
+      "rise": 0.06,
+      "steps": 5,
+      "tau": 0.27,
+      "to": [
+        0.5,
+        -0.02,
+        0
+      ]
+    }
+  },
+  "scope": "scene_10",
+  "source": "manual workspace calibration, one primitive per entry",
+  "task": "kick"
+}

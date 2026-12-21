@@ -1,0 +1,8 @@
+{
+  "actions": [
+    "stand_at_workbench",
+    "cross_above_display_top",
+    "dip_fingers_behind_display",
+    "press_display_flat"
+  ]
+}

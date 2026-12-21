@@ -1,0 +1,11 @@
+{
+  "actions": [
+    "stand_at_cabinet",
+    "left_hook_down_behind_handle",
+    "left_lift_off_handle",
+    "left_park_to_side",
+    "right_raise_outside_can",
+    "right_dip_behind_can",
+    "right_sweep_can_into_open_space"
+  ]
+}

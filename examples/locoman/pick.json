@@ -1,0 +1,14 @@
+{
+  "actions": [
+    "stand_at_table",
+    "raise_open_right_hand",
+    "line_up_outside_cylinder",
+    "bring_palm_against_cylinder",
+    "close_fingers",
+    "lift_vertically",
+    "transfer_over_table",
+    "transfer_over_box",
+    "open_fingers",
+    "withdraw_from_box"
+  ]
+}

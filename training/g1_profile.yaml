@@ -1,0 +1,255 @@
+model_path: g1_sparse5.onnx
+joint_names_simulation: &id001
+- left_hip_pitch_joint
+- left_hip_roll_joint
+- left_hip_yaw_joint
+- left_knee_joint
+- left_ankle_pitch_joint
+- left_ankle_roll_joint
+- right_hip_pitch_joint
+- right_hip_roll_joint
+- right_hip_yaw_joint
+- right_knee_joint
+- right_ankle_pitch_joint
+- right_ankle_roll_joint
+- waist_yaw_joint
+- waist_roll_joint
+- waist_pitch_joint
+- left_shoulder_pitch_joint
+- left_shoulder_roll_joint
+- left_shoulder_yaw_joint
+- left_elbow_joint
+- left_wrist_roll_joint
+- left_wrist_pitch_joint
+- left_wrist_yaw_joint
+- right_shoulder_pitch_joint
+- right_shoulder_roll_joint
+- right_shoulder_yaw_joint
+- right_elbow_joint
+- right_wrist_roll_joint
+- right_wrist_pitch_joint
+- right_wrist_yaw_joint
+body_names_simulation:
+- pelvis
+- left_hip_pitch_link
+- left_hip_roll_link
+- left_hip_yaw_link
+- left_knee_link
+- left_ankle_pitch_link
+- left_ankle_roll_link
+- right_hip_pitch_link
+- right_hip_roll_link
+- right_hip_yaw_link
+- right_knee_link
+- right_ankle_pitch_link
+- right_ankle_roll_link
+- waist_yaw_link
+- waist_roll_link
+- torso_link
+- left_shoulder_pitch_link
+- left_shoulder_roll_link
+- left_shoulder_yaw_link
+- left_elbow_link
+- left_wrist_roll_link
+- left_wrist_pitch_link
+- left_wrist_yaw_link
+- right_shoulder_pitch_link
+- right_shoulder_roll_link
+- right_shoulder_yaw_link
+- right_elbow_link
+- right_wrist_roll_link
+- right_wrist_pitch_link
+- right_wrist_yaw_link
+policy_joint_names: *id001
+default_joint_pos:
+  left_hip_pitch_joint: -0.312
+  left_hip_roll_joint: 0.0
+  left_hip_yaw_joint: 0.0
+  left_knee_joint: 0.669
+  left_ankle_pitch_joint: -0.363
+  left_ankle_roll_joint: 0.0
+  right_hip_pitch_joint: -0.312
+  right_hip_roll_joint: 0.0
+  right_hip_yaw_joint: 0.0
+  right_knee_joint: 0.669
+  right_ankle_pitch_joint: -0.363
+  right_ankle_roll_joint: 0.0
+  waist_yaw_joint: 0.0
+  waist_roll_joint: 0.0
+  waist_pitch_joint: 0.0
+  left_shoulder_pitch_joint: 0.2
+  left_shoulder_roll_joint: 0.2
+  left_shoulder_yaw_joint: 0.0
+  left_elbow_joint: 0.6
+  left_wrist_roll_joint: 0.0
+  left_wrist_pitch_joint: 0.0
+  left_wrist_yaw_joint: 0.0
+  right_shoulder_pitch_joint: 0.2
+  right_shoulder_roll_joint: -0.2
+  right_shoulder_yaw_joint: 0.0
+  right_elbow_joint: 0.6
+  right_wrist_roll_joint: 0.0
+  right_wrist_pitch_joint: 0.0
+  right_wrist_yaw_joint: 0.0
+action_scale:
+  left_hip_pitch_joint: 0.5475464652142303
+  left_hip_roll_joint: 0.3506614663788243
+  left_hip_yaw_joint: 0.5475464652142303
+  left_knee_joint: 0.3506614663788243
+  left_ankle_pitch_joint: 0.43857731392336724
+  left_ankle_roll_joint: 0.43857731392336724
+  right_hip_pitch_joint: 0.5475464652142303
+  right_hip_roll_joint: 0.3506614663788243
+  right_hip_yaw_joint: 0.5475464652142303
+  right_knee_joint: 0.3506614663788243
+  right_ankle_pitch_joint: 0.43857731392336724
+  right_ankle_roll_joint: 0.43857731392336724
+  waist_yaw_joint: 0.5475464652142303
+  waist_roll_joint: 0.43857731392336724
+  waist_pitch_joint: 0.43857731392336724
+  left_shoulder_pitch_joint: 0.43857731392336724
+  left_shoulder_roll_joint: 0.43857731392336724
+  left_shoulder_yaw_joint: 0.43857731392336724
+  left_elbow_joint: 0.43857731392336724
+  left_wrist_roll_joint: 0.43857731392336724
+  left_wrist_pitch_joint: 0.07450087032950714
+  left_wrist_yaw_joint: 0.07450087032950714
+  right_shoulder_pitch_joint: 0.43857731392336724
+  right_shoulder_roll_joint: 0.43857731392336724
+  right_shoulder_yaw_joint: 0.43857731392336724
+  right_elbow_joint: 0.43857731392336724
+  right_wrist_roll_joint: 0.43857731392336724
+  right_wrist_pitch_joint: 0.07450087032950714
+  right_wrist_yaw_joint: 0.07450087032950714
+joint_kp:
+  left_hip_pitch_joint: 40.17923863450712
+  left_hip_roll_joint: 99.09842777666111
+  left_hip_yaw_joint: 40.17923863450712
+  left_knee_joint: 99.09842777666111
+  left_ankle_pitch_joint: 28.50124619574858
+  left_ankle_roll_joint: 28.50124619574858
+  right_hip_pitch_joint: 40.17923863450712
+  right_hip_roll_joint: 99.09842777666111
+  right_hip_yaw_joint: 40.17923863450712
+  right_knee_joint: 99.09842777666111
+  right_ankle_pitch_joint: 28.50124619574858
+  right_ankle_roll_joint: 28.50124619574858
+  waist_yaw_joint: 40.17923863450712
+  waist_roll_joint: 28.50124619574858
+  waist_pitch_joint: 28.50124619574858
+  left_shoulder_pitch_joint: 14.25062309787429
+  left_shoulder_roll_joint: 14.25062309787429
+  left_shoulder_yaw_joint: 14.25062309787429
+  left_elbow_joint: 14.25062309787429
+  left_wrist_roll_joint: 14.25062309787429
+  left_wrist_pitch_joint: 16.77832748089279
+  left_wrist_yaw_joint: 16.77832748089279
+  right_shoulder_pitch_joint: 14.25062309787429
+  right_shoulder_roll_joint: 14.25062309787429
+  right_shoulder_yaw_joint: 14.25062309787429
+  right_elbow_joint: 14.25062309787429
+  right_wrist_roll_joint: 14.25062309787429
+  right_wrist_pitch_joint: 16.77832748089279
+  right_wrist_yaw_joint: 16.77832748089279
+joint_kd:
+  left_hip_pitch_joint: 2.557889775413375
+  left_hip_roll_joint: 6.308801853496639
+  left_hip_yaw_joint: 2.557889775413375
+  left_knee_joint: 6.308801853496639
+  left_ankle_pitch_joint: 1.814445686584846
+  left_ankle_roll_joint: 1.814445686584846
+  right_hip_pitch_joint: 2.557889775413375
+  right_hip_roll_joint: 6.308801853496639
+  right_hip_yaw_joint: 2.557889775413375
+  right_knee_joint: 6.308801853496639
+  right_ankle_pitch_joint: 1.814445686584846
+  right_ankle_roll_joint: 1.814445686584846
+  waist_yaw_joint: 2.557889775413375
+  waist_roll_joint: 1.814445686584846
+  waist_pitch_joint: 1.814445686584846
+  left_shoulder_pitch_joint: 0.907222843292423
+  left_shoulder_roll_joint: 0.907222843292423
+  left_shoulder_yaw_joint: 0.907222843292423
+  left_elbow_joint: 0.907222843292423
+  left_wrist_roll_joint: 0.907222843292423
+  left_wrist_pitch_joint: 1.06814150219
+  left_wrist_yaw_joint: 1.06814150219
+  right_shoulder_pitch_joint: 0.907222843292423
+  right_shoulder_roll_joint: 0.907222843292423
+  right_shoulder_yaw_joint: 0.907222843292423
+  right_elbow_joint: 0.907222843292423
+  right_wrist_roll_joint: 0.907222843292423
+  right_wrist_pitch_joint: 1.06814150219
+  right_wrist_yaw_joint: 1.06814150219
+motion:
+  future_steps: &id002
+  - -1
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  joint_names: *id001
+  body_names:
+  - pelvis
+  - torso_link
+  - left_wrist_yaw_link
+  - right_wrist_yaw_link
+  - left_ankle_roll_link
+  - right_ankle_roll_link
+  root_body_name: pelvis
+  anchor_body_name: pelvis
+observation:
+  proprio:
+    proprio:
+      _target_: supermimic.proprio_history
+      history_steps: 10
+  root_quat_hist:
+    root_quat_hist:
+      _target_: supermimic.root_quat_history
+      history_steps: 10
+  ref_kp:
+    ref_kp:
+      _target_: supermimic.ref_bodies
+      future_steps: *id002
+      body_names:
+      - pelvis
+      - torso_link
+      - left_wrist_yaw_link
+      - right_wrist_yaw_link
+      - left_ankle_roll_link
+      - right_ankle_roll_link
+interface:
+  name: sparse5
+  keypoints:
+    pelvis: pelvis
+    head: torso_link
+    left_wrist: left_wrist_yaw_link
+    right_wrist: right_wrist_yaw_link
+    left_ankle: left_ankle_roll_link
+    right_ankle: right_ankle_roll_link
+  ref_kp: '[11 frames f..f+10, 6 keypoints, pos xyz (m) + quat wxyz], world frame'
+  goal_frames:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  goal_per_frame: 'relative to the frame-f reference pelvis heading frame: pelvis
+    pos 3 + 6D 6, head 6D 6, then left wrist, right wrist, left ankle, right ankle
+    pos 3 + 6D 6 (51)'
+  error_block: '(27) robot FK (newest joint pos + default, root quat) vs reference
+    frame f, each relative to its own pelvis heading frame: wrist / ankle pos error
+    4 x 3, so3_log ori error 4 x 3, head so3_log ori error 3; decoder only, newest
+    step'
+  action: joint target = default + action_scale * action (no reference-action skip)
