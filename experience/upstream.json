@@ -1,0 +1,37 @@
+{
+  "revision": "6eb3f666992978ed4158fe49e01f87dd30ae298c",
+  "files": {
+    "loop.py": "85eb1a1f9a112aec5d1bf65fd391550a3062297f7813eb3c536303a8c00ddc59",
+    "run.py": "ebfd9274d0c28d76a253a96286f8a12d5477089c0ea2f52ba7dcb64f00bc6ecb",
+    "policy.py": "1ef9bd9fe3ce926ceb6047ca9bf9814c8db7235be33ef7b0eb8e16417f4d55ad",
+    "recording.py": "462b49402e338610bbab0349db04b1e8b3d740177bc7a7eca1a646fe4f09e059",
+    "metrics.py": "316c03c36797341f3dbe7a432e54537ce16260afcea57621b8dc11782152ba5a",
+    "physics.py": "0b1af4ccbd275ed8680a1aa646d2bfab3445e0e9ff328b67d3af408328ee2d9f",
+    "sonic.py": "c364f2cacf68451c15c8f20bd0bbb3890651aaff94bd5f89b217a476b258dcaf",
+    "gpus.py": "a114277d6a55b52440084f859936adfee68b51489d048d4a40df32e07be67a65",
+    "gs_camera.py": "4dfcca34c6ffb90f18c080a58f610ffa8cd767825af80cac47a591348a20e79b",
+    "render.py": "5824d077748945f366ace75545ba9a3f13a24ef2be0c5cb42187677fd4980fdf"
+  },
+  "criteria_modules": {
+    "__init__.py": "2477c07ee14efe555a202de8b52f71e821cb33ce53efa0589d8e7f6f5f6b0fd7",
+    "sync_eval_mujoco/__init__.py": "75f253b4acf59f15842842572023126b7f127caa4a4479ab1b0f81dd48819d37",
+    "sync_eval_mujoco/dataset.py": "87a0f50b90428d4354303263d8fba13ac86f135b9a79223689253c42279b3f05",
+    "sync_eval_mujoco/dataset_timeouts.py": "4140ff3181375dae4aec794eb01099e634243e0759f30b488399af7c04bbd938",
+    "sync_eval_mujoco/gs_bindings.py": "62d1424ef05379b933c2a1c7e67273d7895067627747b033d93cc0f697a7670a",
+    "sync_eval_mujoco/paths.py": "d8c1b5775143fa1d048e25c1a80df73b3285fefdc0580dbe2255975431e1432e",
+    "sync_eval_mujoco/progress.py": "bd67ac6889e3fff8ac0c6584e2b14a8ddcbafe02abc3897b461dbec0dc40e59a",
+    "sync_eval_mujoco/task_ids.py": "02e7662c893d37b4316bae2624dfdbcc85470e82ecdf2bc1774cf5996f0f9b1e",
+    "sync_eval_mujoco/tasks/__init__.py": "6edc85f1d7502decc9b9aab23c71da6969eb77ef7802adf3b77206af63eac4bc",
+    "sync_eval_mujoco/tasks/_catalog.py": "006863fc5898f2637614532cab9b475830665dfb10b50c9ba94001fb84e6a2b6",
+    "sync_eval_mujoco/tasks/_geometry.py": "27a5d73299a3b77d8fbe53a65b75fc1bbf9bf08c6d2f0da16b5c864966645690",
+    "sync_eval_mujoco/tasks/_primitives.py": "fa7201adb6eb9e31ddd32536e58e7446c8f3f2606f0b0ba693020208b0433ef2",
+    "sync_eval_mujoco/tasks/sonic_0.py": "d0149a94fa8ea6319efcd2b0ca3ddd5c757f67be52ec969dd86b9b0bee443bb4",
+    "sync_eval_mujoco/tasks/task51.py": "fc275954fc169ddd705dd1c19843fb4101352116ea7662da83dbf45a9d1eaf17",
+    "sync_eval_mujoco_gr00t/__init__.py": "b4ce08ce4312c2f83a2500498ca2d971be0050246bdb76b6ec8c8d85601499f9",
+    "sync_eval_mujoco_gr00t/asset_regions.py": "ec09187457cd7d84d1d05bc86fe73f17b86572183537c77ef504863a4b2b27b5",
+    "sync_eval_mujoco_gr00t/relaxed_goals.py": "cbbfd220075d4157a2d102dbf1f9254b01cee884e5939b739a8e054fe362467e",
+    "sync_eval_mujoco_gr00t/scoring.py": "7be7cda177aa5b4529c4a4745aa03e1421513394556ca4fd8cce5bdb22173cdf",
+    "sync_eval_mujoco_gr00t/task_goals.py": "49d8bc57b913447d739b4616bba9fd715cdc7f0624afd744bdb517e4c1437357"
+  },
+  "readme_zh_sha256": "888ca91839711f8e35aec4a7f4d1a1c52f72ba3943c586aa1e18325e4d993ab0"
+}
