@@ -2,7 +2,7 @@
 
 对 [SparseToBody](https://arxiv.org/abs/2612.09664) 的独立仿真实现。使用宇树 G1 和两只灵心 LinkerHand O6，也支持 RP1 与 DH116S。包含规划、动作编译、冻结策略推理、MuJoCo 仿真、任务评分、视频生成和跟踪器训练代码。
 
-[经验库](experience/README.md) · [学习方法](docs/experience_method.md) · [36 项能力分析](docs/experience_catalog.md) · [上游同步评测](docs/experience_reproduction.md) · [跟踪器训练](docs/training.md)
+[经验库](experience/README.md) · [学习方法](docs/experience_method.md) · [36 项能力分析](docs/experience_catalog.md) · [上游同步评测](docs/experience_reproduction.md) · [跟踪器训练](docs/training.md) · [子目标重规划实验](SUBGOAL_AGENT.md)
 
 ## LocoMan-Base 与机载经验
 
