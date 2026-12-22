@@ -81,6 +81,9 @@ class Runner:
                     d = np.asarray(change["delta"])
                     if d.shape == (2, 3):
                         delta += d
+                    elif d.shape == (3,) and change.get("stage") == "level":
+                        # Enclose.lower applies the same displacement to both arms.
+                        delta[:] += d
                     elif d.shape == (3,):
                         delta[self.policy.h] += d
             if self.inhibit and not self.policy.stopped and i == at(cmd, "position"):

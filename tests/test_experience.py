@@ -108,3 +108,25 @@ def test_holdout_split():
     groups = [set(resets.ids(p)) for p in ("train", "dev", "validation")]
     assert [len(g) for g in groups] == [216, 108, 108]
     assert len(set.union(*groups)) == 432
+
+
+def test_bilateral_shared_displacement_is_reported_for_both_wrists():
+    """A three-vector from bilateral landing is a common shift, with no active hand index."""
+
+    class Landing:
+        def __init__(self):
+            self.looks = {1}
+            self.changes = []
+
+        def __call__(self, cmd, i, odom, q, rgb, lens):
+            shift = [0.01, -0.02, 0.03]
+            cmd.ref[i + 1 :, 2:4, :3] += shift
+            self.changes.append(dict(stage="level", tick=i, delta=shift))
+
+    ref = np.zeros((4, 6, 7))
+    ref[:, :, 3] = 1
+    runner = policy.Runner(Command(ref, np.zeros((4, 12)), np.zeros(4)), Landing())
+    recorded = runner.step(1, None, None, None, None)
+    np.testing.assert_array_equal(recorded, [[0.01, -0.02, 0.03]] * 2)
+    np.testing.assert_array_equal(recorded, ref[2, 2:4, :3])
+    assert not ref[:2, :, :3].any()
