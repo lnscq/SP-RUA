@@ -1,0 +1,37 @@
+﻿task,name,instruction,planned,valid_trials,successes,failures,success_rate,mean_success_steps,infrastructure_errors
+Upper-Body-Manipulation/task1,打开微波炉再关上,"Open the microwave door, then close it.",20,20,20,0,1.0,892.05,0
+Upper-Body-Manipulation/task2,合上笔记本电脑,Close the laptop on the workbench.,20,20,20,0,1.0,671.0,0
+Upper-Body-Manipulation/task3,拉开顶层抽屉,Open the top drawer.,20,20,20,0,1.0,613.0,0
+Upper-Body-Manipulation/task4,拿起桌上的物体放入盒中,"Pick up the object from the table, then put it in the box.",20,20,20,0,1.0,1300.0,0
+Upper-Body-Manipulation/task5,按下门把手并推开门,"Press the door handle down, then push the door open.",20,20,20,0,1.0,643.5,0
+Upper-Body-Manipulation/task6,把柜顶蜡烛扔进垃圾桶,"Pick up the candle from the cabinet top, then put it in the trash bin.",20,20,2,18,0.1,1300.0,0
+Lower-Body-Control/task1,推开门,Push the door open.,20,20,20,0,1.0,580.0,0
+Lower-Body-Control/task2,把地面物体向前踢,Kick the object forward along the floor.,20,20,17,3,0.85,570.4705882352941,0
+Lower-Body-Control/task3,把球踢进球门,Kick the ball into the goal.,20,20,20,0,1.0,878.2,0
+Lower-Body-Control/task4,推开门,Push the door open.,20,20,20,0,1.0,512.0,0
+Lower-Body-Control/task5,跨过障碍物,Step over the obstacle.,20,20,19,1,0.95,718.2631578947369,0
+Lower-Body-Control/task6,踩踏板打开垃圾桶盖,Step on the pedal to open the trash bin lid.,20,20,19,1,0.95,559.421052631579,0
+Long-Horizon-Execution/task1,掀开马桶盖并放入皮搋子,"Open the toilet lid, then put the plunger in the toilet.",20,20,0,20,0.0,,0
+Long-Horizon-Execution/task2,取出抽屉里的瓶子装箱并搬上桌,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",20,20,0,20,0.0,,0
+Long-Horizon-Execution/task3,把洗手液放入水槽下的柜子,Put the soap dispenser in the cabinet under the sink.,20,20,0,20,0.0,,0
+Long-Horizon-Execution/task4,把柜顶的瓶子放入冰箱并关门,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",20,20,0,20,0.0,,0
+Long-Horizon-Execution/task5,蜡烛放碗里，再把杯子放进左上抽屉并关上,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",20,20,0,20,0.0,,0
+Long-Horizon-Execution/task6,拉开顶层抽屉并放入罐子,"Open the top drawer, then put the can inside.",20,20,20,0,1.0,864.0,0
+Bimanual-Coordination/task1,把桌上的箱子搬上手推车,"Pick up the box from the table, then put it on the hand truck.",20,20,20,0,1.0,1494.4,0
+Bimanual-Coordination/task2,抬起凳子并搬运,"Lift the stool, then carry it.",20,20,13,7,0.65,1082.076923076923,0
+Bimanual-Coordination/task3,把箱子移到下层搁板,Move the box to the lower shelf.,20,20,0,20,0.0,,0
+Bimanual-Coordination/task4,从地上抱起箱子,Pick up the box from the floor.,20,20,15,5,0.75,804.4666666666667,0
+Bimanual-Coordination/task5,把柜顶的箱子搬到桌上,Move the box from the cabinet top to the table.,20,20,5,15,0.25,2100.0,0
+Bimanual-Coordination/task6,把地上的箱子搬到桌上,"Pick up the box from the floor, then put it on the table.",20,20,0,20,0.0,,0
+Whole-Body-Coordination/task1,把椅子推向书桌,Push the chair toward the desk.,20,20,20,0,1.0,479.45,0
+Whole-Body-Coordination/task2,将工作台上的沙漏放入底层抽屉,"Pick up the hourglass from the workbench, then put it in the bottom drawer.",20,20,0,20,0.0,,0
+Whole-Body-Coordination/task3,把柜子里的瓶子扔进垃圾桶,"Pick up the bottle from the cabinet, then put it in the trash bin.",20,20,0,20,0.0,,0
+Whole-Body-Coordination/task4,把桌上的瓶子扔进垃圾桶,"Pick up the bottle from the table, then put it in the trash bin.",20,20,0,20,0.0,,0
+Whole-Body-Coordination/task5,从地上拿起酸奶瓶并持物站起,Pick up the yogurt bottle from the floor and stand up while holding it.,20,20,18,2,0.9,976.2222222222222,0
+Whole-Body-Coordination/task6,把手推车推入车库,Push the cart into the garage.,20,20,20,0,1.0,1600.0,0
+Postural-Adaptation/task1,把桌上杯子移到下层搁板,Move the mug from the tabletop to the shelf below.,20,20,0,20,0.0,,0
+Postural-Adaptation/task2,把罐子移到下层搁板,Move the can to the lower shelf.,20,20,17,3,0.85,2000.0,0
+Postural-Adaptation/task3,把罐子移到上层搁板,Move the can to the upper shelf.,20,20,0,20,0.0,,0
+Postural-Adaptation/task4,从地上提起篮子,Pick up the basket from the floor.,20,20,16,4,0.8,838.0,0
+Postural-Adaptation/task5,把推车顶层的刷子移到底层,Move the brush from the top shelf of the cart to the bottom shelf.,20,20,0,20,0.0,,0
+Postural-Adaptation/task6,把地上的浇水壶放到桌上,"Pick up the watering can from the floor, then put it on the table.",20,20,0,20,0.0,,0

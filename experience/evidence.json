@@ -1,0 +1,320 @@
+{
+  "scope": "Development metrics only. Repeated observations are not independent task successes.",
+  "records": 8502,
+  "record_types": {
+    "access": 544,
+    "baseline": 324,
+    "bearing": 336,
+    "brace": 210,
+    "candidate": 216,
+    "convey": 352,
+    "coupling": 50,
+    "crouch": 96,
+    "delayed": 150,
+    "development": 1205,
+    "enclose": 294,
+    "foot": 240,
+    "guided": 360,
+    "hold": 180,
+    "landing": 168,
+    "low": 72,
+    "low_view": 96,
+    "mechanism": 276,
+    "object": 216,
+    "pedal": 84,
+    "portable": 480,
+    "reach": 168,
+    "retry": 100,
+    "scan": 324,
+    "sequence": 102,
+    "stride": 192,
+    "tracking": 1080,
+    "transport": 383,
+    "uncage": 204
+  },
+  "pilot_count": 18,
+  "tasks": 36,
+  "resets": {
+    "train": 216,
+    "dev": 108,
+    "validation": 108
+  },
+  "tracking": {
+    "demonstrations": 216,
+    "runs": 1080,
+    "medians": {
+      "palm_m": {
+        "start_median": 0.07779601874874845,
+        "selected_median": 0.02798154474886967,
+        "lower": 211,
+        "higher": 1
+      },
+      "wrist_m": {
+        "start_median": 0.07563859229098117,
+        "selected_median": 0.025856892642873382,
+        "lower": 211,
+        "higher": 1
+      },
+      "angle_rad": {
+        "start_median": 0.10726892817771538,
+        "selected_median": 0.06411594888781488,
+        "lower": 203,
+        "higher": 9
+      },
+      "foot_m": {
+        "start_median": 0.06798179931346583,
+        "selected_median": 0.043263340855312485,
+        "lower": 197,
+        "higher": 15
+      },
+      "pelvis_m": {
+        "start_median": 0.06463782027786147,
+        "selected_median": 0.03944451693377504,
+        "lower": 195,
+        "higher": 17
+      }
+    },
+    "best_round": {
+      "5": 99,
+      "4": 41,
+      "3": 34,
+      "1": 13,
+      "2": 25,
+      "0": 4
+    },
+    "replay_max_abs": 0.0
+  },
+  "shared": {
+    "hand": {
+      "candidate": 1002,
+      "attempts": 260,
+      "chosen_n": 65,
+      "variation": {
+        "unmodified_dev": {
+          "n": 24,
+          "mean_reward": 0.4812076177181684,
+          "sustained_proxy": 13
+        },
+        "object_shift": {
+          "n": 20,
+          "mean_reward": 0.4081921980126916,
+          "sustained_proxy": 9
+        },
+        "joint_shift": {
+          "n": 21,
+          "mean_reward": 0.4727940274109889,
+          "sustained_proxy": 11
+        }
+      },
+      "shortlist": [
+        {
+          "id": 1003,
+          "score": 0.3423782859686191
+        },
+        {
+          "id": 1002,
+          "score": 0.34937898302335907
+        },
+        {
+          "id": 1000,
+          "score": 0.3382677936108929
+        },
+        {
+          "id": 1010,
+          "score": 0.3327943329720119
+        }
+      ],
+      "same_winner_after_removing_group": {
+        "n": 6,
+        "same": 2
+      }
+    },
+    "low_view": {
+      "candidate": 2013,
+      "attempts": 45,
+      "chosen_n": 9,
+      "variation": {
+        "unmodified_dev": {
+          "n": 3,
+          "mean_reward": 0.4866548563812976,
+          "sustained_proxy": 1
+        },
+        "object_shift": {
+          "n": 3,
+          "mean_reward": 0.6261976081545882,
+          "sustained_proxy": 2
+        },
+        "joint_shift": {
+          "n": 3,
+          "mean_reward": 0.8979823827166862,
+          "sustained_proxy": 3
+        }
+      },
+      "shortlist": [
+        {
+          "id": 2008,
+          "score": 0.5969124840445027
+        },
+        {
+          "id": 2013,
+          "score": 0.6514649154068101
+        },
+        {
+          "id": 2009,
+          "score": 0.478852099256855
+        },
+        {
+          "id": 2005,
+          "score": 0.47414179632169134
+        },
+        {
+          "id": 9,
+          "score": 0.22743927223211358
+        }
+      ]
+    },
+    "brace": {
+      "candidate": 2,
+      "attempts": 264,
+      "chosen_n": 66,
+      "variation": {
+        "unmodified_dev": {
+          "n": 21,
+          "mean_reward": 0.503799370875982
+        },
+        "object_shift": {
+          "n": 23,
+          "mean_reward": 0.4050122858534317
+        },
+        "joint_shift": {
+          "n": 22,
+          "mean_reward": 0.39498990245840626
+        }
+      },
+      "shortlist": [
+        {
+          "id": 4,
+          "score": 0.3435926423644431
+        },
+        {
+          "id": 2,
+          "score": 0.34434420157875495
+        },
+        {
+          "id": 8,
+          "score": 0.3346976214480045
+        },
+        {
+          "id": 0,
+          "score": 0.2720750245699914
+        }
+      ],
+      "same_winner_after_removing_group": {
+        "n": 8,
+        "same": 7
+      }
+    },
+    "step": {
+      "candidate": 1000,
+      "attempts": 72,
+      "chosen_n": 18,
+      "variation": {
+        "unmodified_dev": {
+          "n": 6,
+          "mean_reward": 0.34501825641365014
+        },
+        "object_shift": {
+          "n": 6,
+          "mean_reward": 0.4064614916601281
+        },
+        "joint_shift": {
+          "n": 6,
+          "mean_reward": 0.31974211057063107
+        }
+      },
+      "shortlist": [
+        {
+          "id": 1014,
+          "score": 0.2763622628499768
+        },
+        {
+          "id": 1004,
+          "score": 0.26262118667988243
+        },
+        {
+          "id": 1010,
+          "score": 0.25684182818288426
+        },
+        {
+          "id": 1000,
+          "score": 0.2807031567263999
+        }
+      ],
+      "same_winner_after_removing_group": {
+        "n": 2,
+        "same": 1
+      }
+    }
+  },
+  "sequence": {
+    "attempts": 102,
+    "conditions": 34,
+    "instructions": 6,
+    "chosen": 2,
+    "options": [
+      {
+        "candidate": 0,
+        "params": {
+          "settle": 0,
+          "release": 0,
+          "gain": 0.8
+        },
+        "balanced": [
+          0.3209599056399012,
+          0.33055463494657833
+        ],
+        "quality": 0.3242221136041714
+      },
+      {
+        "candidate": 1,
+        "params": {
+          "settle": 58,
+          "release": 37,
+          "gain": 0.8
+        },
+        "balanced": [
+          0.3975687350780952,
+          0.3562705406549714
+        ],
+        "quality": 0.37031192675883345
+      },
+      {
+        "candidate": 2,
+        "params": {
+          "settle": 98,
+          "release": 74,
+          "gain": 1.0
+        },
+        "balanced": [
+          0.4233443007803007,
+          0.3599443345982658
+        ],
+        "quality": 0.3815003231001577
+      }
+    ]
+  },
+  "retry": {
+    "attempts": 100,
+    "unique_conditions": 20,
+    "triggered": 85,
+    "restored": 0,
+    "unique_triggered": 17
+  },
+  "vlm_reflection": {
+    "release": "保持待定",
+    "slip": "保持待定",
+    "retry": "保持待定",
+    "rise": "保持待定",
+    "tread": "保持待定"
+  }
+}

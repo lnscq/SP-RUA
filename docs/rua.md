@@ -1,4 +1,6 @@
-# G1 和 O6 的 LocoMan-Base 评测
+# 第一版 G1 和 O6 的 LocoMan-Base 评测
+
+> 这是旧版运行记录。近期经验库和上游实时评测入口见[第二版复现与核验](experience_reproduction.md)。
 
 [上游 RUA 规则](https://github.com/LocoManBench/LocoMan/blob/6eb3f666992978ed4158fe49e01f87dd30ae298c/README.zh-CN.md#rua-评测规则)将每个初始场景作为统计单位。本实验覆盖六类各六题，每题 `scene_00` 至 `scene_19`，共 720 场。每个初始场景只试一次，得到 Pass@1。没有采集 Pass@5 或 Pass@10。MuJoCo 用发布场景的 2 kHz 和积分选项，策略时钟 50 Hz，预热 20 个控制周期。正式时限使用 `load_task_timeouts` 返回值，已乘二。首次侧倾 185 个周期计入时限。VLM 推理、离线评分和渲染不占仿真时间。
 

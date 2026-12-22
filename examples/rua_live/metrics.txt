@@ -1,0 +1,5 @@
+BATCH COMPLETE: 720/720 scenes
+  Success rate: 52.92% (381/720 valid trials)
+  Mean steps (success only): 915.33
+  Step unit: SONIC control step (warmup excluded)
+  Infrastructure errors: 0

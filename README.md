@@ -2,15 +2,19 @@
 
 对 [SparseToBody](https://arxiv.org/abs/2612.09664) 的独立仿真实现。使用宇树 G1 和两只灵心 LinkerHand O6，也支持 RP1 与 DH116S。包含规划、动作编译、冻结策略推理、MuJoCo 仿真、任务评分、视频生成和跟踪器训练代码。
 
-[RUA 全量评测](docs/rua.md) · [机载观测与技能练习](docs/onboard.md) · [训练与导出](docs/training.md) · [早期开发对照](docs/locoman.md)
+[经验库](experience/README.md) · [学习方法](docs/experience_method.md) · [36 项能力分析](docs/experience_catalog.md) · [上游同步评测](docs/experience_reproduction.md) · [跟踪器训练](docs/training.md)
 
-## LocoMan-Base 和技能练习
+## LocoMan-Base 与机载经验
 
-当前 RUA 入口为 `s2b.rua.batch`。Qwen3-VL-8B 从机载图像和指令生成动作意图。匹配时调用在环境里练出的相对接触参数，其他情况从官方训练示范中选择并跟踪整身参考。没有逐题人工接触提示。控制端使用头部左目 RGB、标定、关节编码器和 IMU。所有控制先封存，再调用原任务判据评分。
+当前入口为 `scripts.experience_rua`。系统在 36 项指令的官方示范和训练环境中学习。Qwen3-VL-8B 根据机载图像和指令描述接触关系，程序按局部几何调用经验或检索同指令示范，Sparse5 与双 O6 执行。跟踪器和视觉语言模型在经验学习阶段都冻结。经验条目来自 Codex 对交互反馈及反例的归纳，程序负责参数比较与轨迹修正。
 
-- [36 题 × 20 初始场景的复跑步骤](docs/rua.md)使用 MuJoCo 3.2.0 和 2 kHz 场景物理，单场只尝试一次。机器人已改成 G1 + O6，成绩是本地适配结果。
-- [五项技能练习](docs/onboard.md)中，四个改变站位的条件从 11/20 提升到 15/20。改变操作对象位置时从 11/20 提升到 15/20，改变目标位置时从 7/16 提升到 10/16。
-- [相对技能库](examples/onboard/frozen.json)包含动作顺序、几何匹配范围和归一化残差。示范检索库从训练数据生成。二者评测时都冻结。
+- [11 条经验](experience/lessons.json)、[共享参数](experience/options.json)、[示范索引](experience/demonstrations.csv)和[练习证据](experience/evidence.json)可直接查看。抓持和跟踪信号只用于练习。
+- [RUA 测试](docs/experience_reproduction.md)对 36 题各 20 个原始场景逐一执行一次。调用 LocoMan 发布的实时控制循环、原任务判据和汇总函数。只报告 Pass@1。G1＋灵心 O6、本体站姿及控制器为本地适配，未提交官方榜单。
+- [旧版 RUA](docs/rua.md)、[早期机载练习](docs/onboard.md)和[五项开发实验](docs/locoman.md)保留作历史记录，均不计入本次成绩。
+
+本轮本地 Pass@1 为 **381/720（52.92%）**，基础设施错误为 0。旧工程轮因双手日志错误中断，整轮未并入成绩。每个初态使用修正后的同一版本从头执行一次。历史开发实验用过其中五个起点，全部保留。
+
+[上游原始输出](examples/rua_live/metrics.txt) · [逐题统计](examples/rua_live/tasks.csv) · [分类统计](examples/rua_live/categories.csv) · [评测说明](examples/rua_live/README.md)
 
 ## 早期开发版控制流程
 
