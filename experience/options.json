@@ -1,0 +1,338 @@
+{
+  "pinch": {
+    "candidate": 1002,
+    "params": {
+      "guided": true,
+      "portable": true,
+      "adaptive_level": true,
+      "gain": 0.91,
+      "trust": 0.75,
+      "sight": 0.69,
+      "lat_cap": 0.027,
+      "min_score": 0.716,
+      "lat_gain": 0.68,
+      "z_gain": 0.77,
+      "grip_x": 0.0,
+      "grip_y": 0.003,
+      "grip_z": -0.005,
+      "outside": 0.01,
+      "settle": 0.53,
+      "fine": 0.0,
+      "opp": 1.13,
+      "dx": 0.0,
+      "dz": 0.01,
+      "stand": 0.0,
+      "spacing": 0.0,
+      "cap": 0.106,
+      "dwell": 2.42,
+      "arc": 48.0,
+      "roll": 9,
+      "lean": 0.024,
+      "wrist_turn": 60.0,
+      "bow_down": 17.0,
+      "deposit": 0.87,
+      "place_x": 0.035,
+      "place_z": -0.005,
+      "vertical": 0.72,
+      "release_opp": 0.4,
+      "delay": true,
+      "stagger": 4,
+      "gap_z": 0.014,
+      "clear_y": 0.021,
+      "clear_z": 0.032
+    },
+    "lessons": [
+      "local_frame",
+      "reach",
+      "empty",
+      "clearance"
+    ]
+  },
+  "low": {
+    "candidate": 2013,
+    "params": {
+      "stand": 0.378224,
+      "spacing": 0.156909,
+      "drop": 0.354353,
+      "bend": 55.550545,
+      "pitch": 35.559548,
+      "hip": -0.120373,
+      "sway": -0.029959,
+      "tilt": -18.565563,
+      "turn": -25.242547,
+      "dx": -0.009163,
+      "dy": -0.010639,
+      "dz": 0.008499,
+      "roll": 6.281876,
+      "twist": 13.124886,
+      "outside": 0.074,
+      "above": 0.051,
+      "cap": 0.113,
+      "gain": 1.053017,
+      "lat_cap": 0.069,
+      "lat_gain": 1.0,
+      "z_gain": 1.0,
+      "min_score": 0.59,
+      "trust": 1.0,
+      "sight": 0.9,
+      "fine": 0.61,
+      "center_z": 0.021793,
+      "face": 0.54,
+      "hand": -1,
+      "residual": [
+        0.025,
+        0.0,
+        0.01
+      ]
+    },
+    "lessons": [
+      "local_frame",
+      "reach",
+      "low_reach"
+    ]
+  },
+  "wide": {
+    "candidate": 2,
+    "params": {
+      "upright": {
+        "style": "clamp",
+        "gap": 0.030303,
+        "stand": -0.062685,
+        "dx": 0.016492,
+        "dz": 0.025868,
+        "roll": 9.178108,
+        "pitch": 2.025931,
+        "twist": -11.77251,
+        "drop": -0.035391,
+        "bend": -0.38138,
+        "pull": 0.001333,
+        "squeeze": -0.026,
+        "hold": 0,
+        "gain": 0.0,
+        "keep": 0.344354,
+        "visual": 0.76,
+        "transfer": true,
+        "land": 0.65,
+        "smooth": 0.91,
+        "curl_move": 0.38,
+        "balance_gain": 0.97,
+        "carry_height": -0.046,
+        "level_gain": 0.9,
+        "step": 0.098,
+        "period": 0.601,
+        "tau": 0.258,
+        "rise": 0.04,
+        "buffer": 0.045,
+        "retract": 0.023,
+        "turn": 0.89
+      },
+      "lower": {
+        "gap": 0.000929,
+        "stand": -0.006311,
+        "dx": -0.019958,
+        "dz": 0.034593,
+        "roll": 3.832608,
+        "pitch": 3.310739,
+        "twist": 4.518998,
+        "drop": 0.038518,
+        "bend": 5.84633,
+        "pull": -0.05094,
+        "squeeze": -0.014882,
+        "gain": 0.820791,
+        "keep": 0.235543
+      },
+      "transition": 0.49,
+      "grip_middle": 0.6
+    },
+    "lessons": [
+      "local_frame",
+      "pair"
+    ]
+  },
+  "cross": {
+    "candidate": 1000,
+    "params": {
+      "lead": 1,
+      "step": 0.131,
+      "period": 1.33,
+      "tau": 0.254,
+      "support": 0.935,
+      "shape": 0.265,
+      "margin": 0.035,
+      "clearance": 0.095,
+      "advance": 0.041,
+      "push": 5.0,
+      "contact": 0.006,
+      "compensate": 0.046,
+      "exit": 0.34
+    },
+    "lessons": [
+      "local_frame",
+      "ground"
+    ]
+  },
+  "covered": {
+    "candidate": 1002,
+    "params": {
+      "guided": true,
+      "portable": true,
+      "adaptive_level": true,
+      "gain": 0.91,
+      "trust": 0.75,
+      "sight": 0.69,
+      "lat_cap": 0.027,
+      "min_score": 0.716,
+      "lat_gain": 0.68,
+      "z_gain": 0.77,
+      "grip_x": 0.0,
+      "grip_y": 0.003,
+      "grip_z": -0.005,
+      "outside": 0.01,
+      "settle": 0.53,
+      "fine": 0.0,
+      "opp": 1.13,
+      "dx": 0.0,
+      "dz": 0.01,
+      "stand": 0.0,
+      "spacing": 0.0,
+      "cap": 0.106,
+      "dwell": 2.42,
+      "arc": 48.0,
+      "roll": 9,
+      "lean": 0.024,
+      "wrist_turn": 60.0,
+      "bow_down": 17.0,
+      "deposit": 0.87,
+      "place_x": 0.035,
+      "place_z": -0.005,
+      "vertical": 0.72,
+      "release_opp": 0.4,
+      "delay": true,
+      "stagger": 4,
+      "gap_z": 0.014,
+      "clear_y": 0.021,
+      "clear_z": 0.032
+    },
+    "lessons": [
+      "local_frame",
+      "reach",
+      "empty",
+      "clearance",
+      "lid"
+    ]
+  },
+  "draw": {
+    "candidate": 3,
+    "params": {
+      "arm": -1.0,
+      "reach": 0.25,
+      "along": -0.0,
+      "side": 0.25,
+      "depth": -0.5,
+      "roll": -0.25,
+      "pitch": 0.25,
+      "travel": -0.25,
+      "bend": -0.25
+    },
+    "lessons": [
+      "local_frame",
+      "mechanism"
+    ]
+  },
+  "press": {
+    "candidate": 2,
+    "params": {
+      "arm": 1.0,
+      "distance": 0.5,
+      "stance": 0.25,
+      "depth": -0.25,
+      "side": 0.25,
+      "roll": -0.25,
+      "pitch": -0.5,
+      "travel": 0.75,
+      "bend": -0.25
+    },
+    "lessons": [
+      "local_frame",
+      "mechanism"
+    ]
+  },
+  "strike": {
+    "candidate": 2,
+    "params": {
+      "arm": 1.0,
+      "travel": -0.75,
+      "side": -0.25,
+      "stride": 0.25,
+      "rise": 0.75,
+      "pitch": 0.75
+    },
+    "lessons": [
+      "local_frame",
+      "ground"
+    ]
+  },
+  "swing": {
+    "candidate": 0,
+    "params": {
+      "arm": -1.0,
+      "distance": 0.0,
+      "stance": 0.0,
+      "depth": 0.0,
+      "side": 0.0,
+      "twist": 0.0,
+      "height": 0.0,
+      "bend": 0.0,
+      "travel": 0.0,
+      "curl": 0.0
+    },
+    "lessons": [
+      "local_frame",
+      "mechanism"
+    ]
+  },
+  "sequence": {
+    "candidate": 2,
+    "params": {
+      "settle": 98,
+      "release": 74,
+      "gain": 1.0
+    },
+    "lessons": [
+      "phase"
+    ]
+  },
+  "tread": {
+    "candidate": 0,
+    "params": {
+      "lead": 1,
+      "step": 0.128,
+      "period": 1.08,
+      "tau": 0.253,
+      "support": 0.953,
+      "shape": 0.286,
+      "margin": 0.02,
+      "clearance": 0.106,
+      "advance": 0.019,
+      "push": 6.0,
+      "contact": 0.009,
+      "compensate": 0.041,
+      "lane": 0.129,
+      "isolate": 0.275
+    },
+    "lessons": [
+      "local_frame",
+      "ground"
+    ]
+  },
+  "relative": {
+    "lessons": [
+      "prior"
+    ]
+  },
+  "demonstration": {
+    "lessons": [
+      "prior"
+    ]
+  }
+}
