@@ -86,7 +86,12 @@ class Interactive(Control):
             if self.tick == self.nscan:
                 from s2b.subgoal.supervisor import Supervisor
 
-                self.runner = Supervisor(
+                runner_type = Supervisor
+                if self.mode == "repair":
+                    from s2b.replan.supervisor import RepairSupervisor
+
+                    runner_type = RepairSupervisor
+                self.runner = runner_type(
                     self.runner,
                     self.decision,
                     self.packet,
@@ -128,6 +133,7 @@ def run(i, folder, mode, offset, port, library=LOCK):
         "v2",
         "agent",
         "geometry",
+        "repair",
     ):
         raise ValueError("requires a training dev or validation reset")
     spec = resets.setup(i)
@@ -269,7 +275,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("group")
     p.add_argument("--ids", type=int, nargs="+", required=True)
-    p.add_argument("--mode", choices=["v2", "agent", "geometry"], nargs="+", default=["agent"])
+    p.add_argument("--mode", choices=["v2", "agent", "geometry", "repair"], nargs="+", default=["agent"])
     p.add_argument("--offset", type=float, nargs=2, default=[0.0, 0.0], metavar=("X", "Y"))
     p.add_argument("--port", type=int, default=18700)
     p.add_argument("--library", type=Path, default=LOCK)

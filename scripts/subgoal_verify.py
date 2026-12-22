@@ -19,13 +19,16 @@ def check_later(path):
     item = read(path / "context.json")
     req = read(path / "request.json")
     camera = "camera.png" if "state" in item else "image.png"
+    cli = req.get("model") == "codex-cli"
+    params = (
+        {"model": "codex-cli"}
+        if cli
+        else {"model": "local-vlm", "seed": 23, "max_tokens": 1500, "temperature": 0}
+    )
     if (
         req
         != {
-            "model": "local-vlm",
-            "seed": 23,
-            "max_tokens": 1500,
-            "temperature": 0,
+            **params,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {"name": "answer", "strict": True, "schema": item["schema"]},
@@ -38,7 +41,10 @@ def check_later(path):
     ):
         raise ValueError(f"context differs from request {path}")
     raw = (path / "raw.txt").read_text()
-    if raw != read(path / "response.json")["choices"][0]["message"]["content"]:
+    response = read(path / "response.json")
+    if cli and (response["image_sha256"] != item["image_sha256"] or response["interface"] != "codex exec"):
+        raise ValueError("wrong CLI response")
+    if raw != (response["answer"] if cli else response["choices"][0]["message"]["content"]):
         raise ValueError(f"reply differs {path}")
 
 

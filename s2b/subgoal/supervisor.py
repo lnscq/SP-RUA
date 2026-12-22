@@ -20,6 +20,8 @@ from .agent import Geometry, Planner
 class Supervisor:
     """The single owner of the remaining skill plan. No world, checker, pose labels or task ID."""
 
+    planner_type = Planner
+
     def __init__(
         self, runner, record, packet, dest, bank, memory, nscan, limit, *, replay=None, mode="agent"
     ):
@@ -32,7 +34,7 @@ class Supervisor:
         self.rescan = None
         self.leg = 0
         self.leg_start = 0
-        self.planner = (Planner if mode == "agent" else Geometry)(
+        self.planner = (self.planner_type if mode == "agent" else Geometry)(
             read(packet / "observation.json")["instruction"],
             dest / "agent",
             limit,
@@ -230,13 +232,14 @@ class Supervisor:
         ):
             f = self.record["features"]
             self.hook_error = motion.tip_residual(self.cmd, odom, f[0] if isinstance(f, list) else f)
-        if self.record["program"] == "pull+sweep" and i == at(self.cmd, "cross_above"):
+        sweeping = self.rescan is None and self.record["program"] == "pull+sweep"
+        if sweeping and i == at(self.cmd, "cross_above"):
             move = motion.center_pass(self.cmd, i, odom, self.record["features"][1])
             self.log.append({"tick": i, "event": "center_pass", "shift": move.tolist()})
-        if self.record["program"] == "pull+sweep" and i == at(self.cmd, "lower") - 20:
+        if sweeping and i == at(self.cmd, "lower") - 20:
             move = motion.lateral_trim(self.cmd, i, odom, self.record["features"][1])
             self.log.append({"tick": i, "event": "lateral_trim", "shift": move.tolist()})
-        if self.record["program"] == "pull+sweep" and i == at(self.cmd, "lower"):
+        if sweeping and i == at(self.cmd, "lower"):
             self.pass_error = motion.tip_residual(
                 self.cmd, odom, self.record["features"][1], ("lower", "slide")
             )

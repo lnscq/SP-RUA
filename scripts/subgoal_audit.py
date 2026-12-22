@@ -66,7 +66,12 @@ def check(folder, temp, limit, mode, library):
             if runner is None:
                 runner = policy.compile_program(record, bank, memory)
                 if mode != "v2":
-                    runner = Supervisor(
+                    runner_type = Supervisor
+                    if mode == "repair":
+                        from s2b.replan.supervisor import RepairSupervisor
+
+                        runner_type = RepairSupervisor
+                    runner = runner_type(
                         runner,
                         record,
                         packet,

@@ -131,7 +131,8 @@ def inspect_trial(folder, mode, row, lock):
         raise ValueError("stale review")
     replies = [k for k in hashes if k.startswith("plan/") and k.endswith("/response.json")]
     extra = sum(k.startswith("plan/agent/") for k in replies)
-    if (mode == "agent" and extra < len(trace)) or (mode != "agent" and extra):
+    interactive = mode in ("agent", "repair")
+    if (interactive and extra < len(trace)) or (not interactive and extra):
         raise ValueError("wrong language model call count")
     if proof["opening_calls"] != len(replies) - extra or proof["later_calls"] != extra:
         raise ValueError("mismatched opening or review count")
@@ -145,7 +146,7 @@ def inspect_trial(folder, mode, row, lock):
         model_seconds += (timing["prompt_ms"] + timing["predicted_ms"]) / 1000
         if response["choices"][0]["message"]["content"] != path.with_name("raw.txt").read_text():
             raise ValueError("raw model response mismatch")
-    reviews = trace[1:] if mode == "agent" else []
+    reviews = trace[1:] if interactive else []
     ok = result["status"] == "success"
     with np.load(folder / "local.npz", allow_pickle=False) as raw:
         a = sha256(raw["body"].tobytes() + raw["hands"].tobytes()).hexdigest()
@@ -170,10 +171,10 @@ def inspect_trial(folder, mode, row, lock):
         "model_s": round(model_seconds, 3),
         "opening_calls": len(replies) - extra,
         "calls": len(replies),
-        "agent_decisions": len(reviews) + int(mode == "agent"),
+        "agent_decisions": len(reviews) + int(interactive),
         "reviews": len(reviews),
         "branch_reviews": sum(len(e["choices"]) > 1 for e in reviews),
-        "reground_calls": extra - len(trace) if mode == "agent" else 0,
+        "reground_calls": extra - len(trace) if interactive else 0,
         "invalid": sum(bool(e["invalid"]) for e in trace),
         "rejected": sum(e["answer"]["action"] != e["executed"] for e in trace),
         "review_wall_s": [e["wall_s"] for e in reviews],

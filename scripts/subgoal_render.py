@@ -19,8 +19,25 @@ from scripts.render import BACKGROUND, CORAL, PALE, TEAL, WHITE, movie, text
 
 STORE = ROOT / "results/subgoal"
 SIZE = (1280, 720)
-NAMES = {"v2": "V2 原策略", "agent": "8B 子目标重规划", "geometry": "开局 8B + 固定反馈规则"}
+NAMES = {
+    "v2": "V2 原策略",
+    "agent": "8B 子目标重规划",
+    "geometry": "开局 8B + 固定反馈规则",
+    "repair": "8B 动作检查与重规划",
+}
 STEPS = {
+    "focus": "放大局部，重新定位",
+    "revise": "根据失败原因，重选目标",
+    "look_high": "抬高视角，重新采集三帧",
+    "look_low": "俯身观察，重新采集三帧",
+    "retry_access": "换接触点，再尝试打开",
+    "widen_access": "门已部分打开，从内侧继续推开",
+    "extract_object": "伸入下层，先水平带出再试抬",
+    "enter_tray": "确认下层仍敞开，再进入抓取",
+    "place_object": "重新定位，执行抓取和转运",
+    "pull_then_sweep": "拉开、复核后再推入",
+    "slide_into": "按当前开口重算推入轨迹",
+    "move_load": "重新估计双手搬运路径",
     "begin": "按子目标分段执行",
     "local_pick": "从长任务中拆出单手取放",
     "look": "等待 0.30 秒后再看",
@@ -57,6 +74,15 @@ def read_trace(folder):
     return read(path) if path.exists() else []
 
 
+def condition_for(folder):
+    test = read(folder / "condition.json")
+    # A training preflight can have an independently audited model label.
+    if test["training_only"] and (folder / "duel.json").exists():
+        tag = read(folder / "duel.json")
+        test = {**test, "arm": tag["arm"], "label": tag["label"]}
+    return test
+
+
 def describe(event, changes, k, mode):
     if k < 0:
         return "侧倾采集三帧 RGB", "通过相机运动估计几何"
@@ -69,6 +95,16 @@ def describe(event, changes, k, mode):
         info = ""
         if "horizontal_shift_mm" in evidence:
             info = f"两帧估计水平偏移 {evidence['horizontal_shift_mm']} mm"
+        if "compiled" in evidence:
+            info = f"已编译 {len(evidence['compiled'])} 种动作"
+            measured = evidence.get("measured", {})
+            if "extension_mm" in measured:
+                info += f"  ·  估计拉出 {measured['extension_mm']} mm"
+            if "edge_pull_mm" in measured:
+                info += f"  ·  把手前移 {measured['edge_pull_mm']} mm"
+        if "visual_rim_check" in evidence:
+            spacing = evidence["visual_rim_check"].get("rim_spacing_mm")
+            info = f"复核开口  ·  边沿间距约 {spacing} mm" if spacing else "开口证据不足"
         if "resistance" in evidence:
             info = {"loaded": "手指持续受阻", "empty": "手指无持续阻力", "unknown": "手指证据不足"}[
                 evidence["resistance"]
@@ -84,7 +120,7 @@ def describe(event, changes, k, mode):
         if not info:
             info = (
                 "剩余子目标 " + str(len(event["remaining"])) + " 项"
-                if mode == "agent"
+                if mode in ("agent", "repair")
                 else "使用传感器规则"
             )
         return title, info
@@ -106,11 +142,13 @@ def describe(event, changes, k, mode):
 
 
 def generate(folder, skip=4):
-    register()
+    test = condition_for(folder)
+    training = test["training_only"]
+    if training:
+        register()
     result = read(folder / "result.json")
-    mode = result["mode"]
+    mode = result.get("mode", test["mode"])
     spec = read(folder / "environment.json")
-    test = read(folder / "condition.json")
     scan = read(folder / "complete.json")["scan"]
     log = read_trace(folder)
     changes = read(folder / "changes.json")
@@ -132,8 +170,15 @@ def generate(folder, skip=4):
     cam.distance = 2.44
     template = Image.new("RGB", SIZE, BACKGROUND)
     draw = ImageDraw.Draw(template)
-    text(draw, 26, 41, NAMES[mode] + "   /   " + labels.title(result["task"]), 27, WHITE, True)
-    text(draw, 1254, 41, "训练场实验   ·   G1 + O6   /   " + result["scene"], 18, TEAL, True, "rm")
+    name = NAMES[mode]
+    if test.get("arm"):
+        name = test["label"] + " 全程"
+    if (folder / "substitution.json").is_file():
+        start = read(folder / "substitution.json")["cutoff"] / 50
+        name = f"Codex CLI 从 {start:.2f} s 接管"
+    text(draw, 26, 41, name + "   /   " + labels.title(result["task"]), 27, WHITE, True)
+    split = "训练场实验" if training else "LocoMan 子集"
+    text(draw, 1254, 41, split + "   ·   G1 + O6   /   " + result["scene"], 18, TEAL, True, "rm")
     draw.line((26, 77, 1254, 77), fill="#365068", width=2)
     text(draw, 26, 105, "全身回放", 19, WHITE, True)
     text(draw, 140, 105, "仅供事后查看", 16, PALE)
@@ -142,7 +187,8 @@ def generate(folder, skip=4):
     offset = test["offset_m"]
     context = "无额外扰动" if not any(offset) else "训练设备外力测试  /  4.10 – 4.42 s"
     text(draw, 26, 674, context, 18, PALE)
-    text(draw, 1254, 674, "LocoMan   /   训练数据   /   同步控制 50 Hz", 17, PALE, False, "rm")
+    data = "训练数据" if training else "每项 10 场   /   Pass@1"
+    text(draw, 1254, 674, f"LocoMan   /   {data}   /   同步控制 50 Hz", 17, PALE, False, "rm")
     last = None
     with backend.Camera(w, 534, 502) as camera:
         for tick in range(0, n, skip):
@@ -174,7 +220,7 @@ def generate(folder, skip=4):
                     draw,
                     60,
                     167,
-                    ("通过" if passed else "未通过")
+                    ("终局通过" if passed else "终局未过")
                     + f"    {result['completed_atomic_steps']} / {result['total_atomic_steps']} 项",
                     20,
                     TEAL if passed else CORAL,
