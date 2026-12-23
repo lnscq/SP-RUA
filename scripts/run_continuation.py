@@ -28,7 +28,7 @@ from scripts.subgoal_live import LOCK, STORE, Equipment, Interactive
 from scripts.subgoal_report import check_observation
 
 BASE = STORE / "continuation"
-VARIANTS = ("repair", "local", "select", "learned")
+VARIANTS = ("repair", "local", "select", "learned", "servo")
 
 
 def child(name):
@@ -38,15 +38,32 @@ def child(name):
     return path
 
 
-def schedule(split, ids, folds, offset):
+def schedule(split, ids, folds, offset, start=(0.0, 0.0, 0.0)):
+    import math
+
+    if (
+        len(start) != 3
+        or not all(math.isfinite(t) for t in start)
+        or math.hypot(*start[:2]) > 0.12
+        or abs(start[2]) > 0.25
+    ):
+        raise ValueError("invalid training pose perturbation")
     rows = []
     for j in folds:
-        if not 0 <= j < 3:
+        if not 0 <= j < (6 if split == "train" else 3):
             raise ValueError("invalid fold")
         for key, group in sorted(resets.index().items()):
             i = group[split][j]
             if not ids or i in ids:
-                rows.append({"id": i, "task": key, "split": split, "offset": list(offset)})
+                rows.append(
+                    {
+                        "id": i,
+                        "task": key,
+                        "split": split,
+                        "offset": list(offset),
+                        "start_delta": list(start),
+                    }
+                )
     if (
         not rows
         or len({r["id"] for r in rows}) != len(rows)
@@ -130,6 +147,7 @@ class Adaptive(Interactive):
             self.nscan,
             self.limit,
             variant=self.variant,
+            start_pose=self.ctrl.odom.poses.copy(),
         )
         return token
 
@@ -141,13 +159,18 @@ BaseControl = live.Control
 def run_one(root, row, variant, port, source):
     folder = root / f"{row['id']:06d}"
     prior = source / f"{row['id']:06d}" if source else None
-    spec = resets.setup(row["id"])
+    spec = resets.setup(row["id"], row["start_delta"] if any(row["start_delta"]) else None)
     loc = spec["locoman"]
     if loc["task"] != row["task"] or not loc["scene"].startswith("demo_"):
         raise ValueError("unexpected training scene")
     if prior:
         old = read(prior / "condition.json")
-        if old["offset_m"] != row["offset"] or old["split"] != row["split"] or not old["training_only"]:
+        if (
+            old["offset_m"] != row["offset"]
+            or old["split"] != row["split"]
+            or not old["training_only"]
+            or old.get("start_delta", [0.0, 0.0, 0.0]) != row["start_delta"]
+        ):
             raise ValueError("different training condition")
     limit = live.physics.integer_steps(loc["seconds"], DT, "timeout")
 
@@ -159,6 +182,7 @@ def run_one(root, row, variant, port, source):
                 "training_only": True,
                 "split": row["split"],
                 "offset_m": row["offset"],
+                "start_delta": row["start_delta"],
                 "source": str(prior.relative_to(BASE)) if prior else None,
                 "label": "Qwen3-VL-8B",
             },
@@ -209,7 +233,8 @@ def run_one(root, row, variant, port, source):
 
 
 def launch(a):
-    rows = schedule(a.split, a.ids, a.folds, a.offset)
+    folds = a.folds if a.folds is not None else list(range(6 if a.split == "train" else 3))
+    rows = schedule(a.split, a.ids, folds, a.offset, a.start)
     if a.variant != "repair":
         from continuation import supervisor
 
@@ -235,6 +260,8 @@ def launch(a):
     if a.variant != "repair":
         extra.extend(sorted((ROOT / "continuation").glob("*.py")))
         extra.extend(sorted((ROOT / "continuation").glob("*.json")))
+    if a.variant == "learned":
+        extra.append(ROOT / "continuation/effect.npz")
     hashes = {**sources(), **{str(p.relative_to(ROOT)): checksum(p) for p in extra}}
     root.mkdir(parents=True)
     for p in extra:
@@ -299,9 +326,17 @@ if __name__ == "__main__":
     p.add_argument("name")
     p.add_argument("--variant", choices=VARIANTS, default="repair")
     p.add_argument("--base")
-    p.add_argument("--split", choices=("dev", "validation"), default="dev")
+    p.add_argument("--split", choices=("train", "dev", "validation"), default="dev")
     p.add_argument("--ids", nargs="+", type=int)
-    p.add_argument("--folds", type=int, nargs="+", default=[0, 1, 2])
+    p.add_argument("--folds", type=int, nargs="+")
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--offset", type=float, nargs=2, default=[0.0, 0.0])
+    p.add_argument(
+        "--start",
+        type=float,
+        nargs=3,
+        metavar=("DX", "DY", "YAW_RAD"),
+        default=(0.0, 0.0, 0.0),
+        help="training only, change robot initial pose in its original local frame",
+    )
     launch(p.parse_args())

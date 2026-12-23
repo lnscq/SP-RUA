@@ -19,7 +19,9 @@ from s2b.rua.episode import scan_cmd
 from s2b.subgoal import motion
 from s2b.subgoal.agent import preserve_pending
 
-from . import bridge, contact
+from . import bridge, contact, grip
+from .placement import raised_surface
+from .routes import Opening, release_start
 
 REVIEW = """Re-evaluate the last physical effect from the current image before giving up.
 If a necessary operation is unfinished choose a DIFFERENT feasible strategy. Prefer a direct
@@ -65,7 +67,8 @@ class LocalMenu(Menu):
 
 
 class AdaptiveSupervisor(RepairSupervisor):
-    def __init__(self, *args, variant, **kwargs):
+    def __init__(self, *args, variant, start_pose=None, **kwargs):
+        self.start_pose = start_pose
         self.variant = variant
         self.readings = [deque(maxlen=14) for _ in range(2)]
         self.prior = None
@@ -78,10 +81,27 @@ class AdaptiveSupervisor(RepairSupervisor):
         super().__init__(*args, **kwargs)
 
     def open(self, packet, dest):
+        if self.variant in ("select", "learned"):
+            source = dest if self.planner.replay is None else self.planner.replay.parent
+            opening = Opening(self, packet, source)
+            opening.build()
+            if opening.dispatch(dest):
+                return
         super().open(packet, dest)
         if self.record["program"] == "pull+sweep":
             f = self.record["features"][1]
             self.appearance = contact.signature(np.array(Image.open(packet / "rgb_0000.png")), f["box"])
+
+    def schedule(self):
+        super().schedule()
+        if self.record.get("review_release_early"):
+            index = release_start(self.cmd, self.base.policy.h)
+            self.pending = {i: row for i, row in self.pending.items() if row["key"] != "position"}
+            self.checkpoint(
+                index,
+                "position",
+                "Check the held item before coordinated opening and descent above the receiving surface.",
+            )
 
     def hand_state(self, i):
         digits = self.cmd.fingers[i].reshape(2, 6)[:, 2:].mean(axis=1)
@@ -107,6 +127,10 @@ class AdaptiveSupervisor(RepairSupervisor):
             return super().step(i, odom, q, rgb, lens)
         for h in range(2):
             self.readings[h].append(lag(q, self.cmd.fingers[i], h))
+        if self.variant == "servo" and not self.halted:
+            update = grip.close_residual(self.cmd, i, self.base.policy, odom, q)
+            if update:
+                self.log.append(update)
         key = self.pending.get(i, {}).get("key")
         if key == "end" and self.record["program"] == "pull+sweep":
             self.before = contact.localize(self.appearance, rgb, lens, odom, self.record["features"][1])
@@ -180,6 +204,14 @@ class AdaptiveSupervisor(RepairSupervisor):
             self.dispatch_local(i, odom, rgb)
         else:
             super().review(i, check, odom, lens, rgb, q, retry)
+            if (
+                self.variant == "servo"
+                and check["key"] == "lift"
+                and self.planner.history[-1]["executed"] == "transfer"
+            ):
+                correction = raised_surface(self.cmd, i, self.base.policy, odom)
+                if correction:
+                    self.log.append(correction)
 
     def scan_candidate(self, i, odom, angle=None):
         template, ids = new_angle(angle) if angle is not None else scan_cmd()

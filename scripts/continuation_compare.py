@@ -61,7 +61,11 @@ def sync(old, new, video):
     cut = same_prefix(old, new)
     width, height = 1164, 1080
     split = "开发样例" if a.condition["split"] == "dev" else "训练集内验证"
-    change = "位移扰动" if any(a.condition["offset_m"]) else "同起点"
+    change = "同起点"
+    if any(a.condition["offset_m"]):
+        change = "物体受扰"
+    if any(a.condition.get("start_delta", [])):
+        change = "站位扰动"
     canvas = Image.new("RGB", (width, height), BACKGROUND)
     draw = ImageDraw.Draw(canvas)
     text(draw, 32, 39, pair.short(title(a.result["task"]), 18), 23, WHITE, True)

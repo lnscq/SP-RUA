@@ -1,6 +1,7 @@
 """Offline video, command replay and original LocoMan state replay for training comparisons."""
 
 import argparse
+import math
 import multiprocessing as mp
 import os
 import shutil
@@ -10,12 +11,18 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 NAMES = {
+    "servo": "8B 接续与手部纠偏",
     "repair": "8B 原补救策略",
     "local": "8B 当前姿态接续",
     "select": "8B 接续与技能选择",
     "learned": "8B 接续与效果预测",
 }
 STEPS = {
+    "delayed_pinch": "包络抓取，到位后放开",
+    "enclose": "闭合前修正手指位置",
+    "uncage": "采用下降时逐渐松手的抓取",
+    "wide_contact": "放宽包络，等待接触稳定",
+    "original_route": "按原路径接近",
     "scan_here": "在当前站位重新观察",
     "inspect_again": "短暂停留，重新复核",
     "adjust_pull": "调整手腕，再次拉取",
@@ -29,6 +36,22 @@ STEPS = {
 }
 
 
+def correction(changes, k):
+    """k is local to the post-scan controller, like the ticks in changes.json."""
+    for row in reversed(changes):
+        j = row.get("tick")
+        if j is None or j > k:
+            continue
+        if row.get("event") == "preclose_residual" and k < j + 82:
+            d = math.hypot(*row["shift"])
+            return "闭手前校正掌位", f"腕部参考偏移 {d * 1000:.0f} mm   ·   编码器未见阻挡"
+        if row.get("event") == "approach_surface" and row["entry"] <= k < row["reach"] + 38:
+            return "调整上层放置高度", (
+                f"降低参考 {1000 * row['lower_m']:.0f} mm   ·   过边沿预留 {1000 * row['edge_reserve_m']:.0f} mm"
+            )
+    return None
+
+
 def setup():
     from scripts import subgoal_render as film
 
@@ -37,6 +60,9 @@ def setup():
     film.STEPS.update(STEPS)
 
     def describe(event, changes, k, mode):
+        extra = correction(changes, k)
+        if extra:
+            return extra
         result = old(event, changes, k, "repair" if mode in NAMES else mode)
         if event and event.get("detail", {}).get("continuation"):
             detail = event["detail"]["continuation"]
@@ -92,6 +118,8 @@ def commands(folder, variant):
                     continue
                 if i < nscan:
                     body, fingers = ctrl.act(scan, i)
+                    if i == nscan - 1:
+                        start_pose = ctrl.odom.poses.copy()
                 else:
                     if runner is None:
                         bank = LOCK / "bank"
@@ -112,7 +140,8 @@ def commands(folder, variant):
                         else:
                             from continuation.supervisor import AdaptiveSupervisor
 
-                            runner = AdaptiveSupervisor(*inputs, variant=variant)
+                            args = {"start_pose": start_pose} if variant == "learned" else {}
+                            runner = AdaptiveSupervisor(*inputs, variant=variant, **args)
                     k = min(i - nscan, len(runner.cmd.ref) - 1)
                     rgb = None
                     if runner.needs_image(k):
