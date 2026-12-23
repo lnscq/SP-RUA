@@ -1,0 +1,417 @@
+"""Give the agent executable, bounded continuations after an unresolved contact."""
+
+from collections import deque
+from copy import copy, deepcopy
+
+import numpy as np
+from PIL import Image
+
+from s2b.agent import save
+from s2b.experience import policy, recover
+from s2b.experience.measure import FAILURES
+from s2b.experience.sensitivity import lag
+from s2b.model import DT
+from s2b.replan.actions import Menu
+from s2b.replan.edges import gap_evidence
+from s2b.replan.scene import Session
+from s2b.replan.supervisor import CHECK, RepairSupervisor, new_angle
+from s2b.rua.episode import scan_cmd
+from s2b.subgoal import motion
+from s2b.subgoal.agent import preserve_pending
+
+from . import bridge, contact
+
+REVIEW = """Re-evaluate the last physical effect from the current image before giving up.
+If a necessary operation is unfinished choose a DIFFERENT feasible strategy. Prefer a direct
+correction to a missed, still visible contact. If access, acquisition, or placement is unresolved
+and the workspace is nearby, use scan_here to locate the next contact from this stance. A scan
+is not itself an accomplished goal. Hold when already done, obstructed, carrying, or out of options.
+Do not repeat an opening when the interior is visible."""
+
+
+class LocalMenu(Menu):
+    """Reuse the contact generators in the coordinate system of the new images."""
+
+    def __init__(self, manager, i, session, odom):
+        self.odom = odom
+        self.frame = session.scan.frame
+        view = copy(manager)
+        view.record = deepcopy(manager.prior)
+        if "features" in view.record:
+            view.record["features"] = self.frame.inverse().feature(view.record["features"])
+        super().__init__(view, i, session)
+
+    def offer(self, name, description, runner, record, origin):
+        if name in self.ready:
+            return
+        tr = bridge.compile_local(
+            self.ctrl.cmd,
+            self.i,
+            self.odom,
+            runner,
+            record,
+            self.ctrl.horizon,
+            f"local{self.ctrl.leg}",
+            scan_frame=self.frame,
+            loaded=self.ctrl.unsafe_to_release(self.i),
+        )
+        self.ready[name] = description, tr.runner, tr.record
+        self.sources[name] = {
+            "program": record["program"],
+            "method": origin,
+            "seconds": round(tr.info["ticks"] * DT, 2),
+            "continuation": tr.info,
+        }
+
+
+class AdaptiveSupervisor(RepairSupervisor):
+    def __init__(self, *args, variant, **kwargs):
+        self.variant = variant
+        self.readings = [deque(maxlen=14) for _ in range(2)]
+        self.prior = None
+        self.nrecover = 0
+        self.adjusted = False
+        self.withdraw_at = None
+        self.tried = []
+        self.appearance = None
+        self.before = None
+        super().__init__(*args, **kwargs)
+
+    def open(self, packet, dest):
+        super().open(packet, dest)
+        if self.record["program"] == "pull+sweep":
+            f = self.record["features"][1]
+            self.appearance = contact.signature(np.array(Image.open(packet / "rgb_0000.png")), f["box"])
+
+    def hand_state(self, i):
+        digits = self.cmd.fingers[i].reshape(2, 6)[:, 2:].mean(axis=1)
+        return {
+            side: {"closed": bool(digits[h] > 0.30), "resistance": recover.signal(self.readings[h])[0]}
+            for h, side in enumerate(("left", "right"))
+        }
+
+    def unsafe_to_release(self, i):
+        return any(x["closed"] and x["resistance"] != "empty" for x in self.hand_state(i).values())
+
+    def switch(self, nxt):
+        self.log.extend(self.base.changes)
+        self.base = nxt
+        self.halted = False
+        self.pending.clear()
+        self.early.clear()
+        self.rescan = None
+        self.withdraw_at = None
+
+    def step(self, i, odom, q, rgb, lens):
+        if i <= self.last:
+            return super().step(i, odom, q, rgb, lens)
+        for h in range(2):
+            self.readings[h].append(lag(q, self.cmd.fingers[i], h))
+        key = self.pending.get(i, {}).get("key")
+        if key == "end" and self.record["program"] == "pull+sweep":
+            self.before = contact.localize(self.appearance, rgb, lens, odom, self.record["features"][1])
+        count = len(self.planner.history)
+        delta = super().step(i, odom, q, rgb, lens)
+        p = self.base.policy
+        if isinstance(p, recover.Recovery) and p.stopped and self.withdraw_at is None:
+            self.withdraw_at = len(self.cmd.ref) - 1
+        if self.withdraw_at == i:
+            self.withdraw_at = None
+            self.maybe_recover(i, odom, "withdraw")
+        elif len(self.planner.history) > count and key in (
+            "end",
+            "contact",
+            "boundary",
+            "lift",
+            "opening",
+            "approach",
+            "tray_entry",
+            "extraction",
+        ):
+            last = self.planner.history[-1]
+            if last["executed"] in ("hold", "finish", "withdraw") and (
+                last["answer"]["verdict"] != "achieved" or self.planner.remaining
+            ):
+                self.maybe_recover(i, odom, key)
+        return delta
+
+    def maybe_recover(self, i, odom, reason):
+        if self.nrecover >= 3 or self.remaining(i) < 120 or self.leg >= 4:
+            return
+        op = self.record["program"]
+        can_correct = (
+            op in ("draw", "pull+sweep")
+            and hasattr(self, "hook_error")
+            and not (self.repulled or self.adjusted)
+        )
+        can_scan = self.remaining(i) > 550 and (
+            self.multi
+            or op in ("sequence", "pinch", "covered", "swing", "extract", "draw", "sweep", "pull+sweep")
+            or (
+                op not in ("push", "kick", "strike", "press", "cross", "tread")
+                and any(g["skill"] in ("acquire", "place", "open", "close") for g in self.planner.remaining)
+            )
+        )
+        if not (can_correct or can_scan):
+            return
+        try:
+            bridge.require_support(self.cmd, i, odom)
+            if self.unsafe_to_release(i):
+                raise ValueError("hand may still be carrying")
+            wait = bridge.attach(self.cmd, i, motion.dwell(self.cmd, i, 14), self.horizon, f"pause{i}")
+        except ValueError as e:
+            self.log.append({"tick": i, "event": "blocked", "reason": str(e), "hands": self.hand_state(i)})
+            return
+        self.nrecover += 1
+        self.prior = self.record
+        self.missed = self.cmd, i
+        self.scan_allowed = can_scan
+        self.direct = can_correct
+        self.reason = reason
+        self.switch(policy.Runner(wait, log_stages=False))
+        self.record = {"program": "inspect", "route": "local"}
+        self.checkpoint(i + 14, "recovery", REVIEW)
+        self.log.append({"tick": i, "event": "inspect_again", "after": op, "reason": reason})
+
+    def review(self, i, check, odom, lens, rgb, q, retry):
+        if check["key"] == "recovery":
+            self.recovery(i, odom, lens, rgb)
+        elif check["key"] == "local_dispatch":
+            self.dispatch_local(i, odom, rgb)
+        else:
+            super().review(i, check, odom, lens, rgb, q, retry)
+
+    def scan_candidate(self, i, odom, angle=None):
+        template, ids = new_angle(angle) if angle is not None else scan_cmd()
+        frame = bridge.require_support(self.cmd, i, odom)
+        tr = bridge.compile_local(
+            self.cmd,
+            i,
+            odom,
+            policy.Runner(template, log_stages=False),
+            {"program": "scan", "route": "local"},
+            self.horizon,
+            f"view{i}",
+            loaded=self.unsafe_to_release(i),
+        )
+        if self.horizon - len(tr.runner.cmd.ref) < 260:
+            raise ValueError("no time for contact after new images")
+        return tr, ids, frame
+
+    def start_scan(self, i, candidate, detail):
+        tr, ids, frame = candidate
+        self.switch(tr.runner)
+        self.record = tr.record
+        self.rescan = bridge.LocalScan(self.planner, i + tr.info["bridge_ticks"], ids, frame)
+        self.base.looks.update(self.rescan.samples)
+        self.checkpoint(len(self.cmd.ref) - 1, "local_dispatch", CHECK)
+        self.regions = {}
+        self.last_proposal = None
+        detail.update(continuation=tr.info, scan_ticks=sorted(self.nscan + k for k in self.rescan.samples))
+
+    def log_decision(self, i, key, ans, action, detail):
+        pending = preserve_pending(self.planner.remaining, ans["remaining"])
+        event = self.planner.commit(action, detail)
+        self.planner.remaining = event["remaining"] = pending
+        save(self.planner.out / "timeline.json", self.planner.history)
+        self.log.append(
+            dict(
+                tick=i,
+                event="agent",
+                check=key,
+                proposed=ans["action"],
+                executed=action,
+                verdict=ans["verdict"],
+                image_sha256=event["camera_sha256"],
+                **detail,
+            )
+        )
+
+    def recovery(self, i, odom, lens, rgb):
+        options, compiled, rejected = {}, {}, {}
+        evidence = {
+            "after": self.prior["program"],
+            "gate": self.reason,
+            "hands": self.hand_state(i),
+            "previous_observation": self.planner.history[-1]["answer"].get("observation", ""),
+            "compiled": compiled,
+            "rejected": rejected,
+        }
+        if self.direct:
+            cmd, k = self.missed
+            feat = self.prior["features"]
+            f = feat[0] if isinstance(feat, list) else feat
+            try:
+                bridge.require_support(self.cmd, i, odom)
+                if self.unsafe_to_release(i):
+                    raise ValueError("hand may still be carrying")
+                cue = gap_evidence(rgb, lens.K, *odom.camera(lens), f)
+                evidence["rim"] = cue
+                travel = contact.front_position(rgb, lens, odom, f)
+                if travel is not None:
+                    evidence["lip_offset_mm"] = round(travel * 1000)
+                if (
+                    travel is None
+                    or travel > max(0.059, 0.56 * f["width"])
+                    or (
+                        cue.get("separate_transverse_edges")
+                        and cue["rim_spacing_mm"] > max(105, 1000 * f["width"])
+                    )
+                ):
+                    raise ValueError("possible open cavity")
+                tail, shift = contact.hook_adjustment(cmd, k, f, self.hook_error)
+                tail.phases = {"correction": [0, (len(tail.ref) - 1) * DT]}
+                joined = bridge.attach(self.cmd, i, tail, self.horizon, f"hook{i}")
+                options["adjust_pull"] = "Re-aim the hook using fingertip feedback, pull once, and inspect."
+                compiled["adjust_pull"] = {
+                    "seconds": round((len(tail.ref) - 1) * DT, 2),
+                    "tip_mm": np.rint(self.hook_error * 1000).astype(int).tolist(),
+                    "change_mm": np.rint(shift * 1000).astype(int).tolist(),
+                }
+            except FAILURES as exc:
+                rejected["adjust_pull"] = str(exc)[:120]
+        if (
+            self.before is not None
+            and self.prior["program"] == "pull+sweep"
+            and hasattr(self, "pass_error")
+            and not self.swept_again
+        ):
+            try:
+                grip, item = self.prior["features"]
+                now = contact.localize(self.appearance, rgb, lens, odom, item)
+                travel = contact.front_position(rgb, lens, odom, grip)
+                origin = bridge.require_support(self.cmd, i, odom).origin
+                if self.unsafe_to_release(i) or now is None or np.linalg.norm(now - self.before) > 0.023:
+                    raise ValueError("no stable empty-handed source match")
+                if travel is None or travel < max(0.066, item["width"]):
+                    raise ValueError("no evidence of displaced lip")
+                evidence["source_distance_mm"] = round(np.linalg.norm((now - origin)[:2]) * 1000)
+                if np.linalg.norm((now - origin)[:2]) > 0.70:
+                    raise ValueError("measured source needs a new step")
+                pass_tail, pass_shift = contact.correct_pass(*self.missed, item, self.pass_error, now)
+                moved = bridge.attach(self.cmd, i, pass_tail, self.horizon, f"pass{i}")
+                options["push_on"] = (
+                    "Correct the hand path and sweep the matched object into the open cavity."
+                )
+                compiled["push_on"] = {
+                    "seconds": round((len(pass_tail.ref) - 1) * DT, 2),
+                    "change_mm": np.rint(pass_shift * 1000).astype(int).tolist(),
+                }
+            except FAILURES as exc:
+                rejected["push_on"] = str(exc)[:120]
+        if self.scan_allowed:
+            try:
+                scan = self.scan_candidate(i, odom)
+                compiled["scan_here"] = {"seconds": round(scan[0].info["ticks"] * DT, 2)}
+                options["scan_here"] = (
+                    "Clear empty hands and take three head-camera views from here. Locate prerequisites and compile a new approach."
+                )
+            except FAILURES as exc:
+                rejected["scan_here"] = str(exc)[:120]
+        options["hold"] = "Maintain balance if no safe progress is possible or already done."
+        ans = self.planner.propose(i + self.nscan, rgb, REVIEW, options, evidence)
+        action = ans["action"]
+        detail = {"compiled": list(compiled), "rejected": rejected}
+        if action == "adjust_pull":
+            self.adjusted = True
+            self.switch(policy.Runner(joined, log_stages=False))
+            self.record = {"program": "draw", "features": f, "route": "contact"}
+            self.checkpoint(
+                len(self.cmd.ref) - 1, "end", "Is a usable cavity now visible after the corrected pull?"
+            )
+            detail.update(continuation={"ticks": len(tail.ref) - 1}, hook_delta_m=shift.tolist())
+        elif action == "push_on":
+            self.swept_again = True
+            self.switch(policy.Runner(moved, log_stages=False))
+            self.record = {"program": "corrected_pass", "route": "local"}
+            self.checkpoint(
+                len(self.cmd.ref) - 1, "end", "Is the item visibly inside the receiving cavity?"
+            )
+            detail.update(continuation={"ticks": len(pass_tail.ref) - 1}, shift=pass_shift.tolist())
+        elif action == "scan_here":
+            self.feedback = []
+            self.explored.clear()
+            self.start_scan(i, scan, detail)
+        else:
+            self.halted = True
+        self.log_decision(i, "recovery", ans, action, detail)
+
+    def dispatch_local(self, i, odom, rgb):
+        session = Session(self.rescan, len(self.feedback), self.nscan)
+        menu = LocalMenu(self, i, session, odom)
+        previous = self.feedback[-1]["action"] if self.feedback else ""
+        intent = self.last_proposal
+        try:
+            if intent is None or previous == "revise":
+                intent = session.propose(self.planner, self.recall, self.prior["program"], self.feedback)
+            self.last_proposal = intent
+            regions = session.locate(intent, self.recall, focused=previous == "focus", prior=self.regions)
+            self.regions = {k: hints[0]["box"] for k, hints in regions.items() if hints}
+            menu.build(intent, regions)
+        except FAILURES as exc:
+            menu.reject("perception", exc)
+        options = {k: v[0] for k, v in menu.ready.items()}
+        scans = {}
+        for action, desc in self.observation_options(i).items():
+            if action in ("look_high", "look_low"):
+                try:
+                    scans[action] = self.scan_candidate(i, odom, -12 if action == "look_high" else 14)
+                except FAILURES as exc:
+                    menu.reject(action, exc)
+                    continue
+            options[action] = desc
+        options["hold"] = "No safe progress is available within the time budget. Maintain balance."
+        evidence = {
+            "last_skill": self.prior["program"],
+            "proposal": intent,
+            "measured": menu.evidence,
+            "compiled": menu.sources,
+            "rejected": menu.reasons[:6],
+            "previous_feedback": deepcopy(self.feedback),
+            "scan_ticks": sorted(self.nscan + j for j in self.rescan.samples),
+        }
+        save(session.dest / "feasibility.json", evidence)
+        ans = self.planner.propose(i + self.nscan, rgb, CHECK, options, evidence)
+        action = ans["action"]
+        detail = {"attempt": len(self.feedback) + 1, "compiled": list(menu.ready)}
+        if action in menu.ready:
+            _, nxt, rec = menu.ready[action]
+            save(self.rescan.dest / "skill.json", rec)
+            self.switch(nxt)
+            self.leg += 1
+            self.leg_start = i
+            self.record = rec
+            self.tried.append(action)
+            self.repulled = self.swept_again = self.reframed = False
+            self.looked.clear()
+            self.multi = False
+            self.schedule()
+            detail.update(leg=self.leg, **menu.sources[action])
+            self.feedback = []
+            self.explored.clear()
+            self.regions = {}
+            self.last_proposal = None
+        elif action != "hold":
+            if action in scans:
+                self.start_scan(i, scans[action], detail)
+            else:
+                wait = bridge.attach(
+                    self.cmd, i, motion.dwell(self.cmd, i, 14), self.horizon, f"recheck{i}"
+                )
+                self.base.cmd = wait
+                self.checkpoint(i + 14, "local_dispatch", CHECK)
+                detail["inserted"] = 14
+            self.feedback.append(
+                {
+                    "action": action,
+                    "failures": menu.reasons[:4],
+                    "proposed": intent and intent["need"],
+                    "observation": ans.get("observation", ""),
+                }
+            )
+            self.explored.add(action)
+        else:
+            self.halted = True
+            if menu.reasons and not menu.ready:
+                detail["rejected"] = menu.reasons[-1]["reason"]
+        self.log_decision(i, "local_dispatch", ans, action, detail)
