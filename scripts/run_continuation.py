@@ -28,7 +28,7 @@ from scripts.subgoal_live import LOCK, STORE, Equipment, Interactive
 from scripts.subgoal_report import check_observation
 
 BASE = STORE / "continuation"
-VARIANTS = ("repair", "local", "select", "learned", "servo")
+VARIANTS = ("repair", "local", "select", "learned", "servo", "access", "coupled")
 
 
 def child(name):
@@ -41,6 +41,10 @@ def child(name):
 def schedule(split, ids, folds, offset, start=(0.0, 0.0, 0.0)):
     import math
 
+    if split not in ("train", "dev", "validation") or (ids and len(set(ids)) != len(ids)):
+        raise ValueError("invalid split or repeated reset")
+    if len(offset) != 2 or not all(math.isfinite(v) for v in offset) or math.hypot(*offset) > 0.12:
+        raise ValueError("invalid object perturbation")
     if (
         len(start) != 3
         or not all(math.isfinite(t) for t in start)
@@ -244,6 +248,10 @@ def launch(a):
         old = read(source / "status.json")
         if old["errors"] or old["completed"] != old["planned"]:
             raise ValueError("incomplete paired reference")
+        for r in rows:
+            seal = old["episodes"].get(str(r["id"]), {}).get("seal")
+            if not seal or checksum(source / f"{r['id']:06d}" / "complete.json") != seal:
+                raise ValueError("missing or modified paired reset")
         if any(not (source / f"{r['id']:06d}" / "complete.json").is_file() for r in rows):
             raise ValueError("missing input reset")
     root = child(a.name)

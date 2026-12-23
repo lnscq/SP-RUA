@@ -12,7 +12,7 @@ from s2b.onboard.reflect import read
 from s2b.rua.labels import title
 from scripts import subgoal_compare as pair
 from scripts import subgoal_render as film
-from scripts.continuation_review import NAMES, setup
+from scripts.continuation_review import NAMES, correction, setup
 from scripts.render import BACKGROUND, PALE, TEAL, WHITE, movie, text
 from scripts.run_continuation import child
 
@@ -81,7 +81,12 @@ def sync(old, new, video):
         for t in range(0, n + 75, 4):
             frame = canvas.copy()
             for j, c in enumerate((a, b)):
-                c.panel(frame, 32 + 565 * j, t, False)
+                left = 32 + 565 * j
+                c.panel(frame, left, t, False)
+                if t < c.n and (note := correction(c.changes, t - c.scan)):
+                    overlay = ImageDraw.Draw(frame)
+                    overlay.rectangle((left, 1023, left + 533, 1060), fill=BACKGROUND)
+                    text(overlay, left, 1043, pair.short(note[1], 27), 18, WHITE)
             draw = ImageDraw.Draw(frame)
             text(draw, width // 2, 39, f"仿真   {min(t, n) / 50:05.2f} s", 23, TEAL, True, "mm")
             draw.rectangle((32, 1066, width - 32, 1071), fill="#2e495d")

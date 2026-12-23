@@ -61,6 +61,10 @@ class Frame:
         for name in ("angle", "angle_goal"):
             if f.get(name) is not None:
                 out[name] = float(wrap(f[name] + self.yaw))
+        if f.get("lip") is not None:
+            # A plane coordinate along the outward normal also shifts with translation.
+            axis = np.r_[np.cos(out["angle"]), np.sin(out["angle"]), 0.0]
+            out["lip"] = float(f["lip"] + self.origin @ axis)
         return out
 
 
@@ -173,6 +177,8 @@ def align_gait(ref, residual):
         ref[:, :, :2] -= residual[:2]
         return
     walk = np.flatnonzero(lift.max(axis=1) > 0.008)
+    if len(walk) < 2:
+        raise ValueError("incomplete swing")
     if np.linalg.norm(residual) * 2.25 > 0.22 * DT * (walk[-1] - walk[0]):
         raise ValueError("stance drift too large for this gait")
     decay = 1 - smooth((np.arange(len(ref)) - walk[0]) / (walk[-1] - walk[0]))
@@ -277,7 +283,7 @@ def compile_local(cmd, i, odom, runner, record, horizon, tag, *, loaded=False, s
     if ctrl is not None:
         if hasattr(ctrl, "f"):
             ctrl.f = frame.feature(ctrl.f)
-        if hasattr(ctrl, "target"):
+        if getattr(ctrl, "target", None) is not None:
             ctrl.target = frame.world(ctrl.target)
     info = {
         "ticks": len(motion_tail.ref) - 1,

@@ -11,6 +11,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 NAMES = {
+    "coupled": "8B 双手协调与接续",
+    "access": "8B 接续与开口操作",
     "servo": "8B 接续与手部纠偏",
     "repair": "8B 原补救策略",
     "local": "8B 当前姿态接续",
@@ -45,6 +47,14 @@ def correction(changes, k):
         if row.get("event") == "preclose_residual" and k < j + 82:
             d = math.hypot(*row["shift"])
             return "闭手前校正掌位", f"腕部参考偏移 {d * 1000:.0f} mm   ·   编码器未见阻挡"
+        if row.get("event") == "panel_normal" and k < 430:
+            return "重估推行平面", f"按三帧 RGB 修正方向 {math.degrees(row['angle_change_rad']):.0f}°"
+        if row.get("event") == "common_carry_height" and k < row["until"]:
+            return "同步调整双手搬运高度", f"降低 {row['reduction_m'] * 1000:.0f} mm   ·   保持双掌间距"
+        if row.get("event") == "sweep_trim" and k < j + 80:
+            return "指尖横向对准物体", f"根据新画面再修正 {1000 * math.hypot(*row['shift']):.0f} mm"
+        if row.get("event") == "sweep_clearance" and row["entry"] <= k < row["end"]:
+            return "越过目标再向内扫", f"增加跨越高度 {1000 * row['rise_m']:.0f} mm"
         if row.get("event") == "approach_surface" and row["entry"] <= k < row["reach"] + 38:
             return "调整上层放置高度", (
                 f"降低参考 {1000 * row['lower_m']:.0f} mm   ·   过边沿预留 {1000 * row['edge_reserve_m']:.0f} mm"

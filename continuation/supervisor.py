@@ -8,18 +8,21 @@ from PIL import Image
 
 from s2b.agent import save
 from s2b.experience import policy, recover
+from s2b.experience.coupling import at
 from s2b.experience.measure import FAILURES
 from s2b.experience.sensitivity import lag
 from s2b.model import DT
+from s2b.replan import tray
 from s2b.replan.actions import Menu
 from s2b.replan.edges import gap_evidence
+from s2b.replan.recall import agrees
 from s2b.replan.scene import Session
 from s2b.replan.supervisor import CHECK, RepairSupervisor, new_angle
 from s2b.rua.episode import scan_cmd
 from s2b.subgoal import motion
 from s2b.subgoal.agent import preserve_pending
 
-from . import bridge, contact, grip
+from . import bridge, contact, extract, grip, pair, panels, pocket
 from .placement import raised_surface
 from .routes import Opening, release_start
 
@@ -31,7 +34,68 @@ is not itself an accomplished goal. Hold when already done, obstructed, carrying
 Do not repeat an opening when the interior is visible."""
 
 
-class LocalMenu(Menu):
+def repeated(action, proposal, attempts):
+    """Block a previously executed contact unless the pose, target or method has changed."""
+
+    def points(record):
+        features = record.get("features", [])
+        values = features if isinstance(features, list) else [features]
+        return np.asarray([f[k] for f in values for k in ("center", "goal") if f.get(k) is not None])
+
+    new = points(proposal)
+    if not new.size:
+        return False
+    for name, old in attempts:
+        if name != action or any(
+            proposal.get(k) != old.get(k) for k in ("program", "alternate", "technique", "enclosure")
+        ):
+            continue
+        previous = points(old)
+        if previous.shape == new.shape and np.max(np.linalg.norm(previous - new, axis=1)) < 0.034:
+            return True
+    return False
+
+
+class PocketMenu(Menu):
+    def extract(self, view, regions):
+        if not self.ctrl.use_access or self.ctrl.record["program"] == "extract":
+            return super().extract(view, regions)
+        try:
+            return super().extract(view, regions)
+        except FAILURES as exc:
+            reason = str(exc)
+        for source in regions.get("target", []):
+            for dest in regions.get("receiver", []):
+                if agrees(source["box"], dest["box"]):
+                    continue
+                try:
+                    f = pocket.measure(view, source["box"], dest["box"])
+                    cmd, hand = tray.make(f)
+                    active = tray.Grip(cmd, f, hand)
+                    if f["profile"] == "projected silhouette" and f["extension"] > 2.5 * f["width"]:
+                        f["appearance"] = pocket.appearance(view, f)
+                        if f["appearance"] is not None:
+                            active = extract.Vertical(cmd, f, hand)
+                    self.offer(
+                        "extract_object",
+                        "The source is already open. Reach into the tray, grasp a visible transverse object, pull clear, then check before lifting it to the receiver.",
+                        policy.Runner(cmd, active),
+                        {"program": "extract", "route": "contact", "features": f},
+                        source["source"] + " + " + dest["source"] + " + " + f["profile"],
+                    )
+                    self.evidence.update(
+                        horizontal_span_mm=round(f["length"] * 1000),
+                        diameter_mm=round(f["width"] * 1000),
+                        extension_mm=round(f["extension"] * 1000),
+                        vertical_space_mm=round((f["cover"] - f["support"]) * 1000),
+                    )
+                    return
+                except FAILURES as exc:
+                    reason = str(exc)
+        raise ValueError(reason)
+
+
+class LocalMenu(PocketMenu):
     """Reuse the contact generators in the coordinate system of the new images."""
 
     def __init__(self, manager, i, session, odom):
@@ -70,6 +134,10 @@ class AdaptiveSupervisor(RepairSupervisor):
     def __init__(self, *args, variant, start_pose=None, **kwargs):
         self.start_pose = start_pose
         self.variant = variant
+        self.use_servo = variant in ("servo", "access", "coupled")
+        self.use_access = variant in ("access", "coupled")
+        self.two_hands = variant == "coupled"
+        self.palms = None
         self.readings = [deque(maxlen=14) for _ in range(2)]
         self.prior = None
         self.nrecover = 0
@@ -77,10 +145,20 @@ class AdaptiveSupervisor(RepairSupervisor):
         self.withdraw_at = None
         self.tried = []
         self.appearance = None
+        self.sweep_views = {}
         self.before = None
         super().__init__(*args, **kwargs)
 
     def open(self, packet, dest):
+        if self.two_hands:
+            try:
+                adjusted = panels.correct(packet, self.record, self.bank, self.memory, self.horizon)
+                if adjusted:
+                    self.base, self.record, info = adjusted
+                    self.log.append(info)
+                    save(dest / "first_skill.json", self.record)
+            except FAILURES as exc:
+                self.log.append({"event": "plane_rejected", "tick": 0, "reason": str(exc)[:120]})
         if self.variant in ("select", "learned"):
             source = dest if self.planner.replay is None else self.planner.replay.parent
             opening = Opening(self, packet, source)
@@ -114,6 +192,8 @@ class AdaptiveSupervisor(RepairSupervisor):
         return any(x["closed"] and x["resistance"] != "empty" for x in self.hand_state(i).values())
 
     def switch(self, nxt):
+        self.palms = None
+        self.sweep_views.clear()
         self.log.extend(self.base.changes)
         self.base = nxt
         self.halted = False
@@ -127,15 +207,51 @@ class AdaptiveSupervisor(RepairSupervisor):
             return super().step(i, odom, q, rgb, lens)
         for h in range(2):
             self.readings[h].append(lag(q, self.cmd.fingers[i], h))
-        if self.variant == "servo" and not self.halted:
+        if self.use_servo and not self.halted:
             update = grip.close_residual(self.cmd, i, self.base.policy, odom, q)
             if update:
                 self.log.append(update)
         key = self.pending.get(i, {}).get("key")
+        if i in self.sweep_views and self.record["program"] == "pull+sweep":
+            f = self.record["features"][1]
+            where = contact.localize(self.appearance, rgb, lens, odom, f)
+            self.sweep_views[i] = where
+            self.log.append(
+                {
+                    "tick": i,
+                    "event": "sweep_view",
+                    "estimate": where.tolist() if where is not None else None,
+                }
+            )
+            update = contact.sweep_target(
+                self.cmd, i, [v for k, v in self.sweep_views.items() if k <= i], f
+            )
+            if update:
+                self.log.append(update)
         if key == "end" and self.record["program"] == "pull+sweep":
             self.before = contact.localize(self.appearance, rgb, lens, odom, self.record["features"][1])
         count = len(self.planner.history)
         delta = super().step(i, odom, q, rgb, lens)
+        if self.two_hands and not self.halted:
+            p = self.base.policy
+            hold = pair.pair_contact(self.cmd, i, p, odom)
+            if hold is not None:
+                self.palms = hold
+            adjustment = pair.approach_plane(self.cmd, i, p, odom, self.palms)
+            if adjustment:
+                self.log.append(adjustment)
+        if (
+            i in self.sweep_views
+            and self.record["program"] == "pull+sweep"
+            and self.log
+            and self.log[-1].get("event") == "center_pass"
+            and any(r.get("event") == "sweep_remeasure" and r["tick"] == i for r in self.log[-3:])
+        ):
+            update = contact.sweep_residual(
+                self.cmd, i, odom, self.record["features"][1], np.asarray(self.log[-1]["shift"])
+            )
+            if update:
+                self.log.append(update)
         p = self.base.policy
         if isinstance(p, recover.Recovery) and p.stopped and self.withdraw_at is None:
             self.withdraw_at = len(self.cmd.ref) - 1
@@ -205,13 +321,31 @@ class AdaptiveSupervisor(RepairSupervisor):
         else:
             super().review(i, check, odom, lens, rgb, q, retry)
             if (
-                self.variant == "servo"
+                self.use_servo
                 and check["key"] == "lift"
                 and self.planner.history[-1]["executed"] == "transfer"
             ):
                 correction = raised_surface(self.cmd, i, self.base.policy, odom)
                 if correction:
                     self.log.append(correction)
+            if (
+                self.use_access
+                and check["key"] == "opening"
+                and self.repulled
+                and self.record.get("program") == "pull+sweep"
+                and not self.record.get("clearance")
+                and self.planner.history[-1]["executed"] in ("sweep", "replan_sweep")
+            ):
+                try:
+                    changed = contact.leave_clearance(self.cmd, i, self.record["features"][1])
+                    if changed:
+                        self.record["clearance"] = True
+                        self.log.append(changed)
+                        peak = at(self.cmd, "cross_above")
+                        self.sweep_views = {peak + dt: None for dt in (-32, -16, -8, 0, 10, 24, 38)}
+                        self.base.looks.update(self.sweep_views)
+                except FAILURES as exc:
+                    self.log.append({"event": "clearance_skipped", "tick": i, "reason": str(exc)})
 
     def scan_candidate(self, i, odom, angle=None):
         template, ids = new_angle(angle) if angle is not None else scan_cmd()
@@ -368,24 +502,44 @@ class AdaptiveSupervisor(RepairSupervisor):
             self.halted = True
         self.log_decision(i, "recovery", ans, action, detail)
 
-    def dispatch_local(self, i, odom, rgb):
+    def dispatch(self, i, rgb):
+        if not self.use_access:
+            return super().dispatch(i, rgb)
+        self.dispatch_local(i, None, rgb, global_scan=True)
+
+    def dispatch_local(self, i, odom, rgb, *, global_scan=False):
         session = Session(self.rescan, len(self.feedback), self.nscan)
-        menu = LocalMenu(self, i, session, odom)
+        menu = PocketMenu(self, i, session) if global_scan else LocalMenu(self, i, session, odom)
+        previous_skill = self.record if global_scan else self.prior
         previous = self.feedback[-1]["action"] if self.feedback else ""
         intent = self.last_proposal
         try:
-            if intent is None or previous == "revise":
-                intent = session.propose(self.planner, self.recall, self.prior["program"], self.feedback)
+            if (
+                intent is None
+                or previous == "revise"
+                or (global_scan and previous in ("look_high", "look_low"))
+            ):
+                intent = session.propose(
+                    self.planner, self.recall, previous_skill["program"], self.feedback
+                )
             self.last_proposal = intent
             regions = session.locate(intent, self.recall, focused=previous == "focus", prior=self.regions)
             self.regions = {k: hints[0]["box"] for k, hints in regions.items() if hints}
             menu.build(intent, regions)
         except FAILURES as exc:
             menu.reject("perception", exc)
+        if self.use_access:
+            for name, (_, _, record) in list(menu.ready.items()):
+                if repeated(name, record, self.tried):
+                    del menu.ready[name]
+                    menu.sources.pop(name, None)
+                    menu.reject(
+                        name, "same contact already attempted without a new method or a measured change"
+                    )
         options = {k: v[0] for k, v in menu.ready.items()}
         scans = {}
         for action, desc in self.observation_options(i).items():
-            if action in ("look_high", "look_low"):
+            if not global_scan and action in ("look_high", "look_low"):
                 try:
                     scans[action] = self.scan_candidate(i, odom, -12 if action == "look_high" else 14)
                 except FAILURES as exc:
@@ -394,7 +548,7 @@ class AdaptiveSupervisor(RepairSupervisor):
             options[action] = desc
         options["hold"] = "No safe progress is available within the time budget. Maintain balance."
         evidence = {
-            "last_skill": self.prior["program"],
+            "last_skill": previous_skill["program"],
             "proposal": intent,
             "measured": menu.evidence,
             "compiled": menu.sources,
@@ -409,22 +563,37 @@ class AdaptiveSupervisor(RepairSupervisor):
         if action in menu.ready:
             _, nxt, rec = menu.ready[action]
             save(self.rescan.dest / "skill.json", rec)
+            if self.use_access and rec["program"] == "pull+sweep":
+                source = self.rescan.frames[0]["image"]
+                self.appearance = contact.signature(
+                    np.asarray(Image.open(self.rescan.dest / source)), rec["features"][1]["box"]
+                )
             self.switch(nxt)
             self.leg += 1
             self.leg_start = i
             self.record = rec
-            self.tried.append(action)
+            self.tried.append((action, deepcopy(rec)))
             self.repulled = self.swept_again = self.reframed = False
             self.looked.clear()
-            self.multi = False
+            if not global_scan:
+                self.multi = False
             self.schedule()
-            detail.update(leg=self.leg, **menu.sources[action])
+            if global_scan:
+                detail.update(leg=self.leg, program=rec["program"], method=menu.sources[action]["method"])
+            else:
+                detail.update(leg=self.leg, **menu.sources[action])
             self.feedback = []
             self.explored.clear()
             self.regions = {}
             self.last_proposal = None
         elif action != "hold":
-            if action in scans:
+            if global_scan:
+                try:
+                    self.observe_again(i, action, detail)
+                except FAILURES as exc:
+                    detail["rejected"] = str(exc)[:140]
+                    action = "hold"
+            elif action in scans:
                 self.start_scan(i, scans[action], detail)
             else:
                 wait = bridge.attach(
@@ -442,8 +611,11 @@ class AdaptiveSupervisor(RepairSupervisor):
                 }
             )
             self.explored.add(action)
-        else:
+        if action == "hold":
+            if global_scan:
+                motion.stop(self.cmd, i)
+                self.pending.clear()
             self.halted = True
             if menu.reasons and not menu.ready:
                 detail["rejected"] = menu.reasons[-1]["reason"]
-        self.log_decision(i, "local_dispatch", ans, action, detail)
+        self.log_decision(i, "rescan" if global_scan else "local_dispatch", ans, action, detail)

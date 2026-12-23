@@ -84,6 +84,81 @@ def localize(sig, rgb, lens, odom, item):
     return found[0] if len(found) == 1 else None
 
 
+def leave_clearance(cmd, i, f):
+    """Use the guarded sweep for an opening verified after the initial pull."""
+    from copy import deepcopy
+
+    from s2b.replan.techniques import clear_object
+
+    a, b, c = (at(cmd, x) for x in ("raise_free_hand", "cross_above", "lower"))
+    if (
+        i >= a
+        or not i < a < b < c
+        or not np.allclose(cmd.ref[a : c + 1, 4:, :3], cmd.ref[i, 4:, :3], atol=0.001)
+    ):
+        return None
+    candidate = clear_object(deepcopy(cmd), f)
+    delta = candidate.ref - cmd.ref
+    if np.any(delta[: i + 1]) or np.any(delta[:, 4:]) or not np.isfinite(delta).all():
+        raise ValueError("invalid sweep transition")
+    cmd.ref[i + 1 :] = candidate.ref[i + 1 :]
+    return {
+        "event": "sweep_clearance",
+        "tick": i,
+        "entry": a,
+        "end": c,
+        "rise_m": float(delta[b, 2:4, 2].max()),
+    }
+
+
+def sweep_target(cmd, i, obs, f):
+    """Refresh transverse aim from several views before the descent can hit a standing item."""
+    if i != at(cmd, "cross_above") or len(obs) < 2:
+        return None
+    points = [p for p in obs if p is not None]
+    r = 0.5 * f["width"]
+    if len(points) < 2 or np.linalg.norm(points[-1] - points[-2]) > 0.72 * r:
+        return None
+    center = np.mean(points[-2:], axis=0)
+    _u, v = frame(f["angle"])
+    inc = center - np.array(f["center"])
+    if np.linalg.norm(inc) > 1.85 * r or abs(inc @ v) < 0.18 * r:
+        return None
+    # A colour centroid on the visible face is biased towards the camera.
+    # Stop it from shortening the approach. Correct only across the sweep.
+    side = float(np.clip(inc @ v, -r, r))
+    f["center"] = (np.array(f["center"]) + side * v).tolist()
+    return {"tick": i, "event": "sweep_remeasure", "lateral_m": side}
+
+
+def sweep_residual(cmd, i, odom, f, initial):
+    """Compensate a saturated lateral trim while the fingertip bundle is still above the object."""
+    from s2b.subgoal.motion import tip_residual
+
+    a, b, d = (at(cmd, key) for key in ("lower", "slide", "release"))
+    if i != at(cmd, "cross_above") or a - i < 25:
+        return None
+    u, v = frame(f["angle"])
+    err = tip_residual(cmd, odom, f, ("lower", "slide"))
+    r = f["width"] / 2
+    remaining = (err + initial) @ v
+    if (
+        not np.isfinite(err).all()
+        or err[2] < 0.54 * f["height"]
+        or err @ u < 1.5 * r
+        or not r < abs(remaining) < 3.5 * r
+        or abs(initial @ v) < 0.076
+    ):
+        return None
+    hand = int(np.argmax(np.linalg.norm(cmd.ref[a, 2:4, :3] - cmd.ref[b, 2:4, :3], axis=1)))
+    shift = -v * np.clip(remaining, -min(0.048, 1.5 * r), min(0.048, 1.5 * r))
+    t = np.arange(i, len(cmd.ref))
+    weight = smooth((t - i) / max(24, a - i - 14)) * smooth((d - t) / (d - b))
+    cmd.ref[i:, 2 + hand, :3] += weight[:, None] * shift
+    cmd.check(12)
+    return {"event": "sweep_trim", "tick": i, "shift": shift.tolist(), "predicted_side_m": float(remaining)}
+
+
 def correct_pass(cmd, i, f, error, location):
     """Change the hand path around a reobserved source, leaving both feet stationary."""
     a, b, c, d, e = [at(cmd, k) for k in ("raise_free_hand", "cross_above", "lower", "slide", "release")]
