@@ -13,6 +13,8 @@ if not all(
     pytest.skip("prepare G1 and the pinned benchmark", allow_module_level=True)
 
 from scripts import continuation_rua as runner
+from scripts import continuation_rua_report as report
+from scripts.continuation_rua_grid import GOLD, MISS, TEAL, cell, group
 from scripts.continuation_rua_report import LH, compare, credit, long_task, subgoals
 from scripts.continuation_rua_review import progress
 
@@ -108,6 +110,53 @@ def test_progress_overlay_uses_elapsed_time():
     assert "1/2" in progress(steps, 0.2)
     assert "2/2" in progress(steps, 0.4)
     assert "1/2" in progress(subgoals(row(1, 2)), 1)
+
+
+def test_heatmap_distinguishes_partial_long_horizon_scores():
+    scene = {"task": f"{LH}/task2", "status": "fail", "completed_steps": "1", "total_steps": "3"}
+    assert cell(scene) == (GOLD, "1/3")
+    assert cell({**scene, "status": "success", "completed_steps": "3"})[0] == TEAL
+    assert cell({**scene, "completed_steps": "0"})[0] == MISS
+    assert cell({**scene, "task": "Bimanual-Coordination/task1"})[0] == MISS
+    with pytest.raises(ValueError):
+        group([scene], {"tasks": []})
+
+
+def test_initial_matching_checks_all_three_rgb_frames(tmp_path):
+    from s2b.agent import save
+
+    a, b = tmp_path / "a", tmp_path / "b"
+    row_data = {"id": 0}
+    paths = {base: runner.batch.folder(base, row_data) / "complete.json" for base in (a, b)}
+    record = {
+        "hashes": {
+            name: "same"
+            for name in (
+                "input/rgb_0000.png",
+                "input/rgb_0056.png",
+                "input/rgb_0129.png",
+                "environment.json",
+                "input/calibration.json",
+                "input/observation.json",
+                "chunks/000000_observation.npz",
+            )
+        }
+    }
+    for path in paths.values():
+        save(path, record)
+    seals = {base: {"0": runner.checksum(path)} for base, path in paths.items()}
+    with (
+        patch.object(report, "RUN", a),
+        patch.object(runner.rua, "RUN", b),
+        patch.object(runner.batch, "sealed", side_effect=lambda base: seals[base]),
+    ):
+        assert report.initial_pairs([row_data]) == 1
+        record["hashes"]["input/rgb_0129.png"] = "different"
+        save(paths[a], record)
+        with pytest.raises(ValueError):
+            report.initial_pairs([row_data])
+        seals[a]["0"] = runner.checksum(paths[a])
+        assert report.initial_pairs([row_data]) == 0
 
 
 def test_control_refuses_any_started_directory(tmp_path):

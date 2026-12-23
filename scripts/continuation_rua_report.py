@@ -137,6 +137,29 @@ def is_long(item):
     return item["task"].startswith(LH + "/")
 
 
+def initial_pairs(schedule):
+    """Check the sealed comparison inputs, including the actual three RGB images."""
+    seals = {base: batch.sealed(base) for base in (RUN, rua.RUN)}
+    matches = 0
+    for row in schedule:
+        pair = []
+        for base, sealed in seals.items():
+            path = batch.folder(base, row) / "complete.json"
+            if checksum(path) != sealed[str(row["id"])]:
+                raise ValueError(f"changed comparison source {path}")
+            keys = {
+                "environment.json",
+                "chunks/000000_observation.npz",
+                "input/calibration.json",
+                "input/observation.json",
+            }
+            hashes = read(path)["hashes"]
+            pair.append({k: v for k, v in hashes.items() if k in keys or k.startswith("input/rgb_")})
+        if len(pair[0]) == 7 and pair[0] == pair[1]:
+            matches += 1
+    return matches
+
+
 def subset(rows, prefix):
     return [x for x in rows if x["task"] == prefix or x["task"].startswith(prefix + "/")]
 
@@ -279,12 +302,13 @@ def markdown(root, report, scenes):
         "",
         (
             "每题 20 个官方起点，每个起点一次，36 题共 720 场。主表只统计整题成功。"
-            "旧轮数据只用于同起点对照，各版本之间有多项变化，不能单独归因到某一项改动。"
+            "上轮指经验库版的 720 场完整测试，只用于同起点对照。两个版本之间有多项变化，不能单独归因到某一项改动。"
         ),
         "",
         (
-            "[36 题明细](tasks.csv) · [全部录像](videos.md) · [逐场 CSV](scenes.csv) · "
-            "[官方汇总](metrics.txt) · [完整数据](summary.json) · [复核记录](reviews.json)"
+            "[全量结果图](matrix.png) · [Excel 与回放链接](results.xlsx) · [36 题明细](tasks.csv) · "
+            "[全部录像](videos.md) · [逐场 CSV](scenes.csv) · [上游汇总](metrics.txt) · "
+            "[完整数据](summary.json) · [复核记录](reviews.json)"
         ),
         "",
         "## 六类整题成功率",
@@ -394,7 +418,7 @@ def markdown(root, report, scenes):
             ),
             "",
             (
-                "调用上游 warmup、run_loop、任务判据和 metrics.build_summary，长程序列使用 "
+                "调用上游 warmup、run_loop、任务判据和 metrics.build_summary，长程任务使用 "
                 "ordered_prompt_subtasks_v1 和上游 progress_summary。物理频率 2 kHz，控制频率 50 Hz。"
                 "预热 0.4 秒，扫描包含在时限内，阻塞式推理不消耗仿真时间。每个起点只执行一次，没有跨次拼接。"
             ),
@@ -407,6 +431,8 @@ def markdown(root, report, scenes):
             ),
             "",
             (
+                f"对照两轮的初始状态、环境、相机标定、观测记录和三帧开局 RGB，"
+                f"{report['matched_inputs']}/720 组的归档指纹完全一致。"
                 "训练使用官方示范，含同指令检索。此前做过同一评测集，五个早期开发起点也保留在统计中。"
                 "本轮是本地改装本体的重复测试，未提交榜单，不能当作未见任务的盲测。"
             ),
@@ -455,6 +481,7 @@ def main():
         "official_revision": meta["official_revision"],
         "policy_revision": meta["policy_revision"],
         "prior_summary_sha256": previous_check["summary"],
+        "matched_inputs": initial_pairs(schedule),
         "verification": {k: v for k, v in reviews.items() if k != "checked"},
     }
     scenes = write_tables(RUN, schedule, current, prior, reviews, report)
