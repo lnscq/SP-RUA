@@ -112,6 +112,27 @@ def test_progress_overlay_uses_elapsed_time():
     assert "1/2" in progress(subgoals(row(1, 2)), 1)
 
 
+def test_post_score_timing_uses_only_later_actions(tmp_path):
+    from s2b.agent import save
+
+    outcome = {**row(1, 3), "timeout_seconds": 1.0, "control_dt": 0.02}
+    save(tmp_path / "result.json", outcome)
+    save(
+        tmp_path / "plan/agent/timeline.json",
+        [
+            {"executed": "begin", "tick": 0},
+            {"executed": "release", "tick": 10},
+            {"executed": "rescan", "tick": 20},
+        ],
+    )
+    scenes = [{**outcome, "result": "result.json", "video": "review.mp4"}, row(0, 2), row(2, 2)]
+    (timing,) = report.partial_timing(tmp_path, scenes)
+    assert timing["last_goal"] == "step 1"
+    assert timing["elapsed"] == 0.2
+    assert timing["remaining"] == 0.8
+    assert timing["later_actions"] == ["rescan"]
+
+
 def test_heatmap_distinguishes_partial_long_horizon_scores():
     scene = {"task": f"{LH}/task2", "status": "fail", "completed_steps": "1", "total_steps": "3"}
     assert cell(scene) == (GOLD, "1/3")

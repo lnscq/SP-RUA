@@ -287,10 +287,38 @@ def video_index(root, scenes, tasks):
     (root / "videos.md").write_text("\n".join([*intro, *lines]) + "\n")
 
 
+def partial_timing(root, scenes):
+    """Overlay the official last credited time on the recorded actions only after scoring."""
+    result = []
+    for scene in scenes:
+        if not is_long(scene) or not 0 < scene["normalized_score"] < 1:
+            continue
+        r = read(root / scene["result"])
+        last = subgoals(r)[r["completed_atomic_steps"] - 1]
+        src = (root / scene["result"]).parent / "plan/agent/timeline.json"
+        later = [e["executed"] for e in read(src) if e["tick"] * r["control_dt"] > last["elapsed"]]
+        result.append(
+            {
+                "task": r["task"],
+                "scene": r["scene"],
+                "last_goal": last["name"],
+                "elapsed": last["elapsed"],
+                "remaining": round(r["timeout_seconds"] - last["elapsed"], 2),
+                "later_actions": later,
+                "timeline": str(src.relative_to(root)),
+                "video": scene["video"],
+            }
+        )
+    return result
+
+
 def markdown(root, report, scenes):
     overall, paired = report["overall"], report["paired"]
     long, prev = report["long_horizon"], report["prior_long_horizon"]
     verifies = report["verification"]
+    reasons = report["failure_reasons"]
+    top = max(report["tasks"], key=lambda t: t["delta_pp"])
+    others = paired["gained"] - paired["lost"] - (top["gained"] - top["lost"])
     lines = [
         "# LocoMan-Base 全量复测 · G1 + 灵心 O6",
         "",
@@ -323,6 +351,17 @@ def markdown(root, report, scenes):
         )
     lines.extend(
         [
+            "",
+            (
+                f"单题净增最多的是“{top['name']}”，从 {top['prior_successes']}/20 到 {top['successes']}/20。"
+                f"其余 35 题合计净变化 {others:+d} 场。"
+            ),
+            "",
+            (
+                f"上游记录的 {overall['failures']} 场失败中，{reasons.get('timeout', 0)} 场超时，"
+                f"{reasons.get('left_target_after_success', 0)} 场曾满足条件后离开目标区域，"
+                f"{reasons.get('robot_fell', 0)} 场跌倒。"
+            ),
             "",
             "## 长序列执行的部分得分",
             "",
@@ -392,6 +431,23 @@ def markdown(root, report, scenes):
             n = row["completed_steps"]
             links.setdefault(n, f"[{row['scene']} 得 {n}/{row['total_steps']}]({row['video']})")
         lines.append(f"- {t['name']}　" + " · ".join(links[n] for n in sorted(links)))
+    if report["partial_timing"]:
+        lines.extend(
+            [
+                "",
+                "### 部分完成后还剩多少时间",
+                "",
+                "以下列出每一场只获得部分分数的录像。剩余时限按最后一个达成的官方子目标计算。动作日志只供事后查看，不参与评分。",
+                "",
+                "| 题号 | 场景与录像 | 最后完成的步骤 | 达成时刻（秒） | 剩余时限（秒） | 后续决策次数 |",
+                "|---|---|---|---:|---:|---:|",
+            ]
+        )
+        for p in report["partial_timing"]:
+            lines.append(
+                f"| {labels.key(p['task'])} | [{p['scene']}]({p['video']}) | {p['last_goal']} | "
+                f"{p['elapsed']:.2f} | {p['remaining']:.2f} | [{len(p['later_actions'])}]({p['timeline']}) |"
+            )
     lines.extend(
         [
             "",
@@ -433,6 +489,11 @@ def markdown(root, report, scenes):
             ),
             "",
             (
+                f"[场景核查](world_check.json)逐一比较了 {report['world']['episodes']} 个起点与原场景文件。"
+                "机器人以外的物体动力学参数、碰撞几何、关节和初始位姿均通过核查。"
+            ),
+            "",
+            (
                 f"对照两轮的初始状态、环境、相机标定、观测记录和三帧开局 RGB，"
                 f"{report['matched_inputs']}/720 组的归档指纹完全一致。"
                 "训练使用官方示范，含同指令检索。此前做过同一评测集，五个早期开发起点也保留在统计中。"
@@ -457,9 +518,13 @@ def main():
     require_valid(prev, 720)
     meta = read(RUN / "manifest.json")
     reviews = read(RUN / "reviews.json")
+    world = read(RUN / "world_check.json")
     previous_check = read(rua.RUN / "replay_check.json")
     if not (
-        reviews["summary"] == checksum(RUN / "summary.json")
+        world["episodes"] == 720
+        and world["all_matched"]
+        and [r["id"] for r in world["cases"]] == [r["id"] for r in schedule]
+        and reviews["summary"] == checksum(RUN / "summary.json")
         and reviews["seal"] == checksum(RUN / "sealed.json")
         and reviews["episodes"] == len(reviews["checked"]) == 720
         and reviews["states"] == reviews["ticks"] + 720
@@ -477,6 +542,7 @@ def main():
         row.update(compare(subset(current, prefix), subset(prior, prefix)))
     report = {
         "overall": metric_fields(summary),
+        "failure_reasons": Counter(r["reason"] for r in current if r["status"] == "fail"),
         "categories": cats,
         "tasks": tasks,
         **paired_scores(current, prior),
@@ -484,9 +550,13 @@ def main():
         "policy_revision": meta["policy_revision"],
         "prior_summary_sha256": previous_check["summary"],
         "matched_inputs": initial_pairs(schedule),
+        "world": {k: v for k, v in world.items() if k != "cases"},
         "verification": {k: v for k, v in reviews.items() if k != "checked"},
     }
     scenes = write_tables(RUN, schedule, current, prior, reviews, report)
+    report["partial_timing"] = partial_timing(RUN, scenes)
+    if len(report["partial_timing"]) != report["long_horizon"]["partial"]:
+        raise ValueError("partial trial count differs")
     video_index(RUN, scenes, tasks)
     batch.atomic(RUN / "report.json", report)
     markdown(RUN, report, scenes)
