@@ -28,7 +28,18 @@ from scripts.subgoal_live import LOCK, STORE, Equipment, Interactive
 from scripts.subgoal_report import check_observation
 
 BASE = STORE / "continuation"
-VARIANTS = ("repair", "local", "select", "learned", "servo", "access", "coupled")
+VARIANTS = (
+    "repair",
+    "local",
+    "select",
+    "learned",
+    "servo",
+    "access",
+    "coupled",
+    "reach",
+    "guard",
+    "loaded",
+)
 
 
 def child(name):

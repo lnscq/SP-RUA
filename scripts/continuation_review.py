@@ -11,6 +11,9 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 NAMES = {
+    "loaded": "8B 持物重观察",
+    "guard": "8B 复核握持",
+    "reach": "8B 接续与分段伸手",
     "coupled": "8B 双手协调与接续",
     "access": "8B 接续与开口操作",
     "servo": "8B 接续与手部纠偏",
@@ -20,6 +23,12 @@ NAMES = {
     "learned": "8B 接续与效果预测",
 }
 STEPS = {
+    "over_opening": "确认开盖，持物移到开口上方",
+    "align_release": "保持握持，重新对准开口",
+    "press_and_check": "保持握持，尝试踩踏并检查开口",
+    "check_receiver": "保持握持，转身看清接收区域",
+    "hold_load": "保持握持，等待通道确认",
+    "clear_jam": "单指受阻，退回重抓",
     "delayed_pinch": "包络抓取，到位后放开",
     "enclose": "闭合前修正手指位置",
     "uncage": "采用下降时逐渐松手的抓取",
@@ -44,6 +53,17 @@ def correction(changes, k):
         j = row.get("tick")
         if j is None or j > k:
             continue
+        if row.get("event") == "stage_entry" and k < row["until"]:
+            return "先前伸再合拢", f"双视角确认   ·   剩余前伸差 {row['residual_m'] * 1000:.0f} mm"
+        if row.get("event") == "free_flank" and k < 250:
+            hand = "左手" if row["hand"] == "left" else "右手"
+            return "避开侧面突出物", f"根据多视角外轮廓改用{hand}接近"
+        if row.get("event") == "single_digit" and k < j + 96:
+            return "复核抓取", "仅一根手指持续受阻，两帧仍在原处看到目标"
+        if row.get("event") == "place_toe" and k < row["until"]:
+            return "调整最后一步", f"根据脚踝位置修正落脚参考 {1000 * math.hypot(*row['shift']):.0f} mm"
+        if row.get("event") == "protect_upright" and k < j + 44:
+            return "调整侧向间隙", f"高瘦物体，修正掌位 {1000 * math.hypot(*row['shift']):.0f} mm"
         if row.get("event") == "preclose_residual" and k < j + 82:
             d = math.hypot(*row["shift"])
             return "闭手前校正掌位", f"腕部参考偏移 {d * 1000:.0f} mm   ·   编码器未见阻挡"
@@ -70,6 +90,8 @@ def setup():
     film.STEPS.update(STEPS)
 
     def describe(event, changes, k, mode):
+        if event and event.get("invalid"):
+            return "决策无效", "执行回退分支，未获得有效模型选择"
         extra = correction(changes, k)
         if extra:
             return extra
@@ -87,6 +109,16 @@ def init(source):
     os.environ["MUJOCO_EGL_DEVICE_ID"] = str(((worker or (1,))[0] - 1) % 8)
     # A later edit of the working tree must not affect replay of an earlier batch.
     sys.path.insert(0, str(source.resolve()))
+    # scripts is already imported by the worker. Give its frozen controller
+    # wrapper precedence during exact replay of older experiments.
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "scripts.run_continuation", source / "scripts/run_continuation.py"
+    )
+    wrapper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wrapper)
+    sys.modules[spec.name] = wrapper
     setup()
 
 
@@ -221,12 +253,8 @@ def main():
     from scripts.run_continuation import child, read
 
     root = child(args.name)
-    from s2b.locoman.freeze import checksum
-
     manifest = read(root / "manifest.json")
-    for key, digest in manifest["sources"].items():
-        if key.startswith("continuation/") and checksum(root / "source" / key) != digest:
-            raise ValueError(f"changed snapshot {key}")
+    check_sources(root, manifest)
     folders = [root / f"{r['id']:06d}" for r in manifest["rows"] if not args.ids or r["id"] in args.ids]
     verified = {}
     errors = {}
@@ -246,6 +274,17 @@ def main():
         batch.atomic(root / "reviews.json", {"checked": verified, "errors": errors})
     if errors:
         raise RuntimeError(errors)
+
+
+def check_sources(root, manifest):
+    from s2b.locoman.freeze import checksum
+    from s2b.model import ROOT
+
+    for key, digest in manifest["sources"].items():
+        snapshot = key.startswith("continuation/") or key == "scripts/run_continuation.py"
+        base = root / "source" if snapshot else ROOT
+        if checksum(base / key) != digest:
+            raise ValueError(f"changed source {key}")
 
 
 if __name__ == "__main__":

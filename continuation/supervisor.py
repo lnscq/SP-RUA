@@ -22,7 +22,20 @@ from s2b.rua.episode import scan_cmd
 from s2b.subgoal import motion
 from s2b.subgoal.agent import preserve_pending
 
-from . import bridge, contact, extract, grip, pair, panels, pocket
+from . import (
+    bridge,
+    contact,
+    custody,
+    delivery,
+    extract,
+    flank,
+    grip,
+    pair,
+    panels,
+    pedal,
+    pocket,
+    receiver,
+)
 from .placement import raised_surface
 from .routes import Opening, release_start
 
@@ -134,9 +147,15 @@ class AdaptiveSupervisor(RepairSupervisor):
     def __init__(self, *args, variant, start_pose=None, **kwargs):
         self.start_pose = start_pose
         self.variant = variant
-        self.use_servo = variant in ("servo", "access", "coupled")
-        self.use_access = variant in ("access", "coupled")
-        self.two_hands = variant == "coupled"
+        self.use_reach = variant == "reach"
+        self.use_loaded = variant == "loaded"
+        self.use_guard = self.use_loaded or variant in ("guard", "reach")
+        self.two_hands = self.use_guard or variant == "coupled"
+        self.digits = [deque(maxlen=14) for _ in range(2)]
+        self.first_hold = None
+        self.pad_update = None
+        self.use_access = self.two_hands or variant == "access"
+        self.use_servo = self.use_access or variant == "servo"
         self.palms = None
         self.readings = [deque(maxlen=14) for _ in range(2)]
         self.prior = None
@@ -150,6 +169,14 @@ class AdaptiveSupervisor(RepairSupervisor):
         super().__init__(*args, **kwargs)
 
     def open(self, packet, dest):
+        if self.use_reach:
+            try:
+                alternative = flank.free_side(packet, self.base, self.horizon)
+                if alternative:
+                    self.base, info = alternative
+                    self.log.append(info)
+            except FAILURES as exc:
+                self.log.append({"event": "flank_rejected", "tick": 0, "reason": str(exc)[:120]})
         if self.two_hands:
             try:
                 adjusted = panels.correct(packet, self.record, self.bank, self.memory, self.horizon)
@@ -207,11 +234,30 @@ class AdaptiveSupervisor(RepairSupervisor):
             return super().step(i, odom, q, rgb, lens)
         for h in range(2):
             self.readings[h].append(lag(q, self.cmd.fingers[i], h))
+            if self.use_guard:
+                span = slice(h * 6, h * 6 + 6)
+                self.digits[h].append(self.cmd.fingers[i, span] - q[span])
+        p = self.base.policy
+        if self.pad_update is not None and i == self.pad_update[0] and not self.halted:
+            event = pedal.align(self.cmd, i, odom, *self.pad_update[1:])
+            if event:
+                self.log.append(event)
+            self.pad_update = None
+        if (
+            self.use_guard
+            and isinstance(p, recover.Recovery)
+            and not p.stopped
+            and not self.halted
+            and "lift" in self.cmd.phases
+        ) and i == at(self.cmd, "lift") - 12:
+            self.first_hold = motion.observe(dict(p.f, center=p.target.tolist()), odom, lens, rgb, 0.055)
         if self.use_servo and not self.halted:
             update = grip.close_residual(self.cmd, i, self.base.policy, odom, q)
             if update:
                 self.log.append(update)
         key = self.pending.get(i, {}).get("key")
+        if self.record["program"] == "carried_press" and i == at(self.cmd, "stabilize"):
+            self.first_open = delivery.witness(self.survey, self.receiver_face, odom, lens, rgb)
         if i in self.sweep_views and self.record["program"] == "pull+sweep":
             f = self.record["features"][1]
             where = contact.localize(self.appearance, rgb, lens, odom, f)
@@ -232,6 +278,17 @@ class AdaptiveSupervisor(RepairSupervisor):
             self.before = contact.localize(self.appearance, rgb, lens, odom, self.record["features"][1])
         count = len(self.planner.history)
         delta = super().step(i, odom, q, rgb, lens)
+        if self.use_loaded and not self.halted:
+            update = grip.tip_clearance(self.cmd, i, self.base.policy, odom, q)
+            if update:
+                self.log.append(update)
+        if self.use_reach and not self.halted:
+            update = grip.stage_entry(self.cmd, i, self.base.policy, odom, q)
+            if update:
+                self.log.append(update)
+            update = grip.carry_clear(self.cmd, i, self.base.policy, odom)
+            if update:
+                self.log.append(update)
         if self.two_hands and not self.halted:
             p = self.base.policy
             hold = pair.pair_contact(self.cmd, i, p, odom)
@@ -314,12 +371,67 @@ class AdaptiveSupervisor(RepairSupervisor):
         self.log.append({"tick": i, "event": "inspect_again", "after": op, "reason": reason})
 
     def review(self, i, check, odom, lens, rgb, q, retry):
+        if check["key"] == "loaded_look":
+            self.look_loaded(i, odom, rgb)
+            return
+        if check["key"] == "receiver":
+            self.inspect_receiver(i, odom, rgb)
+            return
+        if check["key"] == "mouth":
+            self.verify_mouth(i, odom, lens, rgb)
+            return
+        if check["key"] == "rim":
+            self.check_rim(i, odom, rgb)
+            return
+        if self.use_guard and check["key"] == "lift":
+            p = self.base.policy
+            conflict = custody.conflict(p, self.digits[p.h], self.first_hold, odom, lens, rgb)
+            self.first_hold = None
+            if conflict:
+                self.log.append(dict(tick=i, event="single_digit", **conflict))
+                attempt = custody.retry(self.base, i, self.horizon)
+                choices = {}
+                if attempt is not None:
+                    choices["clear_jam"] = (
+                        "Disengage the isolated finger. Reacquire the source in two views and try a changed grip once."
+                    )
+                choices["hold"] = (
+                    "Keep the current posture if the source is occluded or the hand could be carrying."
+                )
+                ans = self.planner.propose(
+                    self.nscan + i, rgb, "Check for a jam before attempting a transfer.", choices, conflict
+                )
+                action = ans["action"]
+                detail = {}
+                if action == "clear_jam":
+                    self.base = attempt
+                    self.schedule()
+                    detail["next_lift"] = at(self.cmd, "lift") + self.nscan
+                else:
+                    motion.stop(self.cmd, i)
+                    self.pending.clear()
+                    self.early.clear()
+                    self.halted = True
+                self.log_decision(i, "lift", ans, action, detail)
+                return
         if check["key"] == "recovery":
             self.recovery(i, odom, lens, rgb)
         elif check["key"] == "local_dispatch":
             self.dispatch_local(i, odom, rgb)
         else:
             super().review(i, check, odom, lens, rgb, q, retry)
+            if (
+                self.use_loaded
+                and check["key"] == "lift"
+                and self.planner.history[-1]["executed"] == "transfer"
+                and "extract" in self.cmd.phases
+                and receiver.needs_view(self.base.policy, rgb.shape)
+            ):
+                self.checkpoint(
+                    at(self.cmd, "extract"),
+                    "loaded_look",
+                    "Check the receiving area before moving the load.",
+                )
             if (
                 self.use_servo
                 and check["key"] == "lift"
@@ -346,6 +458,183 @@ class AdaptiveSupervisor(RepairSupervisor):
                         self.base.looks.update(self.sweep_views)
                 except FAILURES as exc:
                     self.log.append({"event": "clearance_skipped", "tick": i, "reason": str(exc)})
+
+    def look_loaded(self, i, odom, rgb):
+        opts = {}
+        evidence = {"reason": "Destination was clipped or covered. No confirmed opening for release."}
+        p = self.base.policy
+        try:
+            moved, ids, frame, meta = receiver.turn(self.cmd, i, odom, p, self.horizon)
+            opts["check_receiver"] = (
+                "Keep the item held. Turn the body and use three views to inspect the receiving area before releasing."
+            )
+            evidence.update(meta)
+        except FAILURES as exc:
+            evidence["blocked"] = str(exc)
+        opts["hold"] = "Keep holding in double support if the turn is obstructed or the load is uncertain."
+        evidence["hand"] = self.hand_state(i)
+        ans = self.planner.propose(
+            i + self.nscan,
+            rgb,
+            "A clipped or covered receiver is unsafe for direct release. Verify the next action.",
+            opts,
+            evidence,
+        )
+        action = ans["action"]
+        detail = {}
+        if action == "check_receiver":
+            self.carrying = p
+            self.switch(policy.Runner(moved, log_stages=False))
+            self.record = {"program": "loaded_view", "route": "local"}
+            self.rescan = bridge.LocalScan(self.planner, i, ids, frame)
+            self.base.looks.update(self.rescan.samples)
+            self.checkpoint(len(moved.ref) - 1, "receiver", "Check destination access.")
+            detail.update(meta)
+        else:
+            motion.stop(self.cmd, i)
+            self.pending.clear()
+            self.early.clear()
+            self.halted = True
+        self.log_decision(i, "loaded_look", ans, action, detail)
+
+    def inspect_receiver(self, i, odom, rgb):
+        info = receiver.locate(self.rescan, self.nscan, self.carrying.f)
+        info["hand"] = self.hand_state(i)
+        choices = {}
+        try:
+            face = info["surface"]
+            if face["fill"] < 0.42 or face["pixels"] < 1100:
+                raise ValueError("no solid top surface")
+            pad = pedal.find(self.rescan.dest, face)
+            info["floor_projection"] = pad
+            if recover.signal(self.readings[self.carrying.h])[0] != "loaded":
+                raise ValueError("loss of grip on turn")
+            moved, meta = pedal.step(
+                self.cmd,
+                i,
+                odom,
+                self.rescan.frame,
+                pad,
+                self.carrying,
+                policy.library(self.bank)["tread"]["params"],
+                self.horizon,
+            )
+            info["motion"] = meta
+            choices["press_and_check"] = (
+                "Keep hold. Approach the low projecting pad with the selected foot, press and verify the lid."
+            )
+        except FAILURES as e:
+            info["rejected"] = str(e)
+        choices["hold"] = (
+            "Maintain double support and keep the object in hand if no reachable actuator can be confirmed."
+        )
+        save(self.rescan.dest / "receiver.json", info)
+        self.log.append(dict(tick=i, event="receiver_survey", **info))
+        evidence = pedal.evidence(info)
+        ans = self.planner.propose(
+            i + self.nscan,
+            rgb,
+            "The receiving surface appears covered. Evaluate only whether to press the low pad. A pad measured consistently across multiple RGB views can be used even when small in the full image. If the hand is still carrying and a verified motion exists, press and observe before attempting placement. Hold if obstructed or the item is lost.",
+            choices,
+            evidence,
+        )
+        action = ans["action"]
+        detail = {}
+        if action == "press_and_check":
+            self.survey = self.rescan
+            self.receiver_face = face
+            self.switch(policy.Runner(moved))
+            self.record = {"program": "carried_press", "route": "local"}
+            self.pad_update = pedal.correction_clock(moved, i, self.survey.frame, pad, self.carrying)
+            self.checkpoint(len(moved.ref) - 1, "mouth", "Verify the opening.")
+            detail.update(meta)
+        else:
+            self.halted = True
+        self.log_decision(i, "receiver", ans, action, detail)
+
+    def verify_mouth(self, i, odom, lens, rgb):
+        proofs = [self.first_open, delivery.witness(self.survey, self.receiver_face, odom, lens, rgb)]
+        info = {"hand": self.hand_state(i), "surface_change": proofs}
+        options = {}
+        try:
+            if not delivery.exposed(proofs):
+                raise ValueError("no consistent view of the cavity")
+            if recover.signal(self.readings[self.carrying.h])[0] != "loaded":
+                raise ValueError("uncertain retention after press")
+            next_cmd, meta = delivery.move_above(
+                self.cmd, i, odom, self.survey, self.receiver_face, self.carrying, self.horizon
+            )
+            options["over_opening"] = (
+                "The lid is visibly upright and interior exposed. Keep pressure on the pedal and guide the held item above the opening."
+            )
+            info["motion"] = meta
+        except FAILURES as exc:
+            info["rejected"] = str(exc)
+        options["hold"] = "Keep the grip closed if no open cavity is visible or the hand is empty."
+        self.log.append(dict(tick=i, event="held_press", **info))
+        ans = self.planner.propose(
+            i + self.nscan,
+            rgb,
+            "Check the receiver in the bottom picture only. A raised lid stands behind the newly exposed cavity. Do not release yet.",
+            options,
+            info,
+        )
+        action = ans["action"]
+        if action == "over_opening":
+            self.switch(policy.Runner(next_cmd))
+            self.record = {"program": "bring_over", "route": "local"}
+            self.rim_trims = 0
+            self.checkpoint(len(next_cmd.ref) - 1, "rim", "Verify the object pose before uncaging.")
+        else:
+            self.halted = True
+        self.log_decision(i, "mouth", ans, action, {})
+
+    def check_rim(self, i, odom, rgb):
+        load = self.carrying
+        face = self.receiver_face
+        site = delivery.grasp_site(odom.poses, load)
+        desired = delivery.goal(self.survey, face, load)
+        good, diff = delivery.over_mouth(site, desired, face, self.survey.frame.yaw + face["angle"], load)
+        info = {
+            "hand": self.hand_state(i),
+            "over_opening": good,
+            "remaining_mm": np.rint(diff * 1000).astype(int).tolist(),
+        }
+        options = {}
+        try:
+            if recover.signal(self.readings[load.h])[0] != "loaded":
+                raise ValueError("uncertain grip at rim")
+            if good:
+                next_cmd = delivery.open_hand(self.cmd, i, load, self.horizon)
+                options["release"] = (
+                    "The grip is above the measured opening. Open the digits and keep the foot planted."
+                )
+            elif self.rim_trims < 2:
+                next_cmd, _ = delivery.trim(self.cmd, i, load, diff, self.horizon)
+                options["align_release"] = "Correct the measured offset while holding, and check again."
+        except FAILURES as exc:
+            info["blocked"] = str(exc)
+        options["hold"] = "Maintain the grip if the destination is blocked or the object has slipped."
+        ans = self.planner.propose(
+            i + self.nscan,
+            rgb,
+            "The lid was verified open. Is the item still over the receiver? The wrist may obscure the opening. Use the measured offset.",
+            options,
+            info,
+        )
+        action = ans["action"]
+        if action == "hold":
+            self.halted = True
+        else:
+            self.switch(policy.Runner(next_cmd))
+            if action == "align_release":
+                self.rim_trims += 1
+                self.checkpoint(len(next_cmd.ref) - 1, "rim", "Verify after wrist alignment.")
+            else:
+                self.checkpoint(
+                    len(next_cmd.ref) - 1, "end", "Is the item visible inside the open receptacle?"
+                )
+        self.log_decision(i, "rim", ans, action, {"residual_m": diff.tolist()})
 
     def scan_candidate(self, i, odom, angle=None):
         template, ids = new_angle(angle) if angle is not None else scan_cmd()
