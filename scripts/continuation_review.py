@@ -11,6 +11,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 NAMES = {
+    "feedback": "8B 抓取与投放复核",
     "loaded": "8B 持物重观察",
     "guard": "8B 复核握持",
     "reach": "8B 接续与分段伸手",
@@ -60,6 +61,17 @@ def correction(changes, k):
             return "避开侧面突出物", f"根据多视角外轮廓改用{hand}接近"
         if row.get("event") == "single_digit" and k < j + 96:
             return "复核抓取", "仅一根手指持续受阻，两帧仍在原处看到目标"
+        if row.get("check") == "visible_opening" and row.get("executed") == "release" and k < j + 55:
+            return "开口显露时松手", "两帧开口复核   ·   由 8B 选择松手"
+        if row.get("event") == "high_clearance" and row["begin"] <= k < row["until"]:
+            return "持物移到盖板上方", "预留翻盖空间，等待开口确认"
+        if row.get("event") in ("reserve_arc", "outside_arc") and k < row["until"]:
+            return (
+                "移出手指扫过的范围",
+                f"闭合前沿外侧绕行   ·   掌位修正 {1000 * math.hypot(*row['shift']):.0f} mm",
+            )
+        if row.get("event") == "aim_from_top" and k < j + 54:
+            return "开手接近", f"根据两帧顶部特征修正抓点 {1000 * math.hypot(*row['shift']):.0f} mm"
         if row.get("event") == "place_toe" and k < row["until"]:
             return "调整最后一步", f"根据脚踝位置修正落脚参考 {1000 * math.hypot(*row['shift']):.0f} mm"
         if row.get("event") == "protect_upright" and k < j + 44:

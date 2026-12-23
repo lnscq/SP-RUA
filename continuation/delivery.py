@@ -78,6 +78,68 @@ def grasp_site(poses, p):
     return wr[:3] + rot(wr[3:]).apply(p.offset())
 
 
+def hover(cmd, start, takeoff, face, pad, p):
+    """Prepare above the lid's swept volume if the opening allows for gait tracking error."""
+    from s2b.experience.coupling import at
+
+    height = face["center"][2] + face["depth"] + p.f["height"] / 2 + 0.061
+    reserve = min(face["depth"], face["width"]) - p.f["width"]
+    if height > 1.06 or reserve < 0.18 or takeoff - start < 84:
+        return None
+    end = at(cmd, "approach_pad")
+    foot = cmd.ref[end, 4 + p.h]
+    orientation = rot(foot[3:])
+    # Allow for forward lag during weight transfer. Stay within the
+    # interior and reserve lateral space for the palm side.
+    point = foot[:3] + orientation.apply(
+        [0.129 + 0.5 * pad["depth"] + 0.69 * face["depth"], p.s * 0.027, 0]
+    )
+    point[2] = height
+    # Move the held item away from the moving torso, not down into the opening.
+    # Stay clear until the lid has been checked, including during the trailing step.
+    wrist = 2 + p.h
+    offset = orientation.apply(p.offset())
+    begin = max(start, takeoff - 72)
+    finish = takeoff + 36
+    t = np.arange(begin, len(cmd.ref))
+    fraction = smooth((t - begin) / (finish - begin))
+    before = cmd.ref[begin:, wrist, :3]
+    desired = point - offset
+    path = before + (desired - before) * fraction[:, None]
+    peak = float(np.linalg.norm(np.diff(path, axis=0), axis=1).max() / DT)
+    if not np.isfinite(path).all() or peak > 0.88:
+        return None
+    cmd.ref[begin:, wrist, :3] = path
+    cmd.check(12)
+    return {
+        "event": "high_clearance",
+        "tick": start,
+        "begin": begin,
+        "until": finish,
+        "height_m": float(height),
+        "clearance_m": float(reserve),
+        "speed_m_s": peak,
+    }
+
+
+def ready_to_drop(poses, face, p):
+    """Check the live grasp point against the interior while keeping the hand above the moving lid."""
+    delta = grasp_site(poses, p) - np.array(face["center"])
+    u, v = frame(face["angle"])
+    residual = np.array([delta @ u, delta @ v, delta[2]])
+    budget = 0.5 * (np.array([face["depth"], face["width"]]) - p.f["width"]) - 0.029
+    high = face["depth"] + 0.5 * p.f["height"]
+    return bool((np.abs(residual[:2]) < budget).all() and high < residual[2] < high + 0.14), residual
+
+
+def release_during_step(cmd, i, p):
+    """Leave full body references intact. Only change the loaded hand after the decision."""
+    if not 0 < i < len(cmd.ref) - 1:
+        raise ValueError("invalid opening time")
+    cmd.fingers[i + 1 :, 6 * p.h : 6 * p.h + 6] = [0.005, 0.4, 0.02, 0.02, 0.02, 0.02]
+    cmd.check(12)
+
+
 def move_above(cmd, i, odom, scan, face, load, horizon):
     """Stay on the pad and use the measured stance as the base of the loaded reach."""
     stance = bridge.require_support(cmd, i, odom)

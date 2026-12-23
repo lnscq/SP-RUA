@@ -39,6 +39,7 @@ VARIANTS = (
     "reach",
     "guard",
     "loaded",
+    "feedback",
 )
 
 

@@ -183,6 +183,58 @@ def correction_clock(cmd, start, surveyed, pad, load):
     return takeoff - 4, surveyed.world(pad["center"]), foot
 
 
+def remeasure(rgb, lens, odom, face):
+    """Fit the projection again just before swinging, without changing the old survey."""
+    try:
+        tile, x, y = floor_patch(rgb, lens.K, *odom.camera(lens), face)
+        return extension(tile, x, y)[:3]
+    except ValueError:
+        return None
+
+
+def toe_target(face, pad, samples):
+    """Allow the front of the sole to overhang the visible edge of the pad."""
+    rows = np.asarray([v for v in samples if v is not None])
+    if len(rows) < 2 or not np.isfinite(rows).all():
+        return None
+    med = np.median(rows, axis=0)
+    valid = np.all(np.abs(rows - med) < [0.016, 0.017, 0.048], axis=1)
+    if valid.sum() < 2:
+        return None
+    distance, across, width = np.median(rows[valid], axis=0)
+    u, v = frame(face["angle"])
+    center = np.asarray(pad["center"])
+    edge = np.asarray(face["center"]) - u * (0.5 * face["depth"] + distance) - v * across
+    edge[2] = 0.0
+    change = (edge - center) @ u + 0.5 * pad["depth"]
+    if abs(change) > 0.046 or abs((edge - center) @ v) > 0.039 or abs(width - pad["width"]) > 0.067:
+        return None
+    # Correct the apparent shift of the edge; retain half the original
+    # protrusion rather than pushing the toe against the vertical face.
+    overlap = 0.5 * pad["depth"]
+    advance = np.clip(change, 0, 0.036)
+    if advance < 0.008:
+        return None
+    return center + u * advance, {
+        "edge_change_m": float(change),
+        "overlap_m": float(overlap),
+        "views": int(valid.sum()),
+    }
+
+
+def witness_clock(cmd, i, foot):
+    """Look on either side of touchdown and again when the other foot lands."""
+    from s2b.experience.coupling import at
+
+    end = at(cmd, "approach_pad")
+    times = set()
+    for j in (foot, 9 - foot):
+        swing = np.flatnonzero(cmd.ref[i:end, j, 2] - cmd.ref[i, j, 2] > 0.001)
+        if len(swing):
+            times.update(i + int(swing[-1]) + off for off in (-6, 0, 4, 8, 12, 16))
+    return {t for t in times if i < t < end}
+
+
 def align(cmd, i, odom, goal, foot):
     """Update the final swing from measured sole positions, never dragging a planted foot."""
     from s2b.curves import rot, smooth

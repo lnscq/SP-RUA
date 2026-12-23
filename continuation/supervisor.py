@@ -30,6 +30,7 @@ from . import (
     extract,
     flank,
     grip,
+    landmark,
     pair,
     panels,
     pedal,
@@ -148,12 +149,17 @@ class AdaptiveSupervisor(RepairSupervisor):
         self.start_pose = start_pose
         self.variant = variant
         self.use_reach = variant == "reach"
-        self.use_loaded = variant == "loaded"
+        self.use_feedback = variant == "feedback"
+        self.use_loaded = self.use_feedback or variant == "loaded"
         self.use_guard = self.use_loaded or variant in ("guard", "reach")
         self.two_hands = self.use_guard or variant == "coupled"
         self.digits = [deque(maxlen=14) for _ in range(2)]
         self.first_hold = None
         self.pad_update = None
+        self.contact_views = set()
+        self.hovering = False
+        self.windows = []
+        self.mark = None
         self.use_access = self.two_hands or variant == "access"
         self.use_servo = self.use_access or variant == "servo"
         self.palms = None
@@ -238,11 +244,19 @@ class AdaptiveSupervisor(RepairSupervisor):
                 span = slice(h * 6, h * 6 + 6)
                 self.digits[h].append(self.cmd.fingers[i, span] - q[span])
         p = self.base.policy
-        if self.pad_update is not None and i == self.pad_update[0] and not self.halted:
-            event = pedal.align(self.cmd, i, odom, *self.pad_update[1:])
-            if event:
-                self.log.append(event)
-            self.pad_update = None
+        if self.pad_update is not None and not self.halted:
+            lift, goal, foot = self.pad_update
+            if i in self.pad_views:
+                self.pad_views[i] = pedal.remeasure(rgb, lens, odom, self.close_face)
+            if i == lift:
+                measured = pedal.toe_target(self.close_face, self.close_pad, self.pad_views.values())
+                if measured:
+                    goal, meta = measured
+                    self.log.append(dict(tick=i, event="floor_update", **meta))
+                event = pedal.align(self.cmd, i, odom, goal, foot)
+                if event:
+                    self.log.append(event)
+                self.pad_update = None
         if (
             self.use_guard
             and isinstance(p, recover.Recovery)
@@ -258,6 +272,22 @@ class AdaptiveSupervisor(RepairSupervisor):
         key = self.pending.get(i, {}).get("key")
         if self.record["program"] == "carried_press" and i == at(self.cmd, "stabilize"):
             self.first_open = delivery.witness(self.survey, self.receiver_face, odom, lens, rgb)
+        if i in self.contact_views and self.record["program"] == "carried_press":
+            sample = delivery.witness(self.survey, self.receiver_face, odom, lens, rgb)
+            row = {"event": "pressure_view", "tick": i, "surface_change": sample}
+            self.log.append(row)
+            if self.hovering:
+                good, offset = delivery.ready_to_drop(odom.poses, self.close_face, self.carrying)
+                row.update(inside=good, offset=offset.tolist())
+                self.windows.append(row)
+                if (
+                    good
+                    and len(self.windows) > 1
+                    and i - self.windows[-2]["tick"] <= 8
+                    and delivery.exposed([r["surface_change"] for r in self.windows[-2:]])
+                    and recover.signal(self.readings[self.carrying.h])[0] == "loaded"
+                ):
+                    self.check_window(i, rgb)
         if i in self.sweep_views and self.record["program"] == "pull+sweep":
             f = self.record["features"][1]
             where = contact.localize(self.appearance, rgb, lens, odom, f)
@@ -279,7 +309,16 @@ class AdaptiveSupervisor(RepairSupervisor):
         count = len(self.planner.history)
         delta = super().step(i, odom, q, rgb, lens)
         if self.use_loaded and not self.halted:
-            update = grip.tip_clearance(self.cmd, i, self.base.policy, odom, q)
+            item = self.base.policy
+            if self.mark and self.mark[0] == i and item is self.mark[1]:
+                hit = landmark.locate(rgb, lens.K, *odom.camera(lens), self.mark[3])
+                adjusted = landmark.prepare(self.cmd, i, item, odom, landmark.agreed(self.mark[2], hit))
+                self.mark = None
+                if adjusted:
+                    self.log.append(adjusted)
+            update = landmark.aim(self.cmd, i, item, odom, q) if self.use_feedback else None
+            if update is None:
+                update = grip.tip_clearance(self.cmd, i, item, odom, q)
             if update:
                 self.log.append(update)
         if self.use_reach and not self.halted:
@@ -419,7 +458,24 @@ class AdaptiveSupervisor(RepairSupervisor):
         elif check["key"] == "local_dispatch":
             self.dispatch_local(i, odom, rgb)
         else:
+            if self.use_feedback and check["key"] == "approach":
+                source = self.base.policy.f
             super().review(i, check, odom, lens, rgb, q, retry)
+            if (
+                self.use_feedback
+                and check["key"] == "approach"
+                and self.planner.history[-1]["executed"] in ("grasp", "reaim")
+            ):
+                item = self.base.policy
+                hit = landmark.locate(rgb, lens.K, *odom.camera(lens), source)
+                if hit is not None and "preshape" in self.cmd.phases:
+                    j = at(self.cmd, "preshape")
+                    self.mark = (j, item, hit, source)
+                    self.base.looks.add(j)
+                else:
+                    update = grip.outside_arc(self.cmd, i, item, odom)
+                    if update:
+                        self.log.append(update)
             if (
                 self.use_loaded
                 and check["key"] == "lift"
@@ -546,11 +602,53 @@ class AdaptiveSupervisor(RepairSupervisor):
             self.switch(policy.Runner(moved))
             self.record = {"program": "carried_press", "route": "local"}
             self.pad_update = pedal.correction_clock(moved, i, self.survey.frame, pad, self.carrying)
+            self.close_face = self.survey.frame.feature(face)
+            self.close_pad = self.survey.frame.feature(pad)
+            self.pad_views = {}
+            if self.pad_update and self.use_feedback:
+                self.pad_views = dict.fromkeys(
+                    j for j in range(self.pad_update[0] - 14, self.pad_update[0] + 1, 7) if j > i
+                )
+                self.base.looks.update(self.pad_views)
+                self.contact_views = pedal.witness_clock(moved, self.pad_update[0], self.pad_update[2])
+                self.base.looks.update(self.contact_views)
+                prepared = delivery.hover(moved, i, self.pad_update[0], face, pad, self.carrying)
+                self.windows = []
+                self.hovering = bool(prepared)
+                if prepared:
+                    self.log.append(prepared)
             self.checkpoint(len(moved.ref) - 1, "mouth", "Verify the opening.")
             detail.update(meta)
         else:
             self.halted = True
         self.log_decision(i, "receiver", ans, action, detail)
+
+    def check_window(self, i, rgb):
+        proofs = [r["surface_change"] for r in self.windows[-2:]]
+        evidence = {
+            "hand": self.hand_state(i),
+            "interior_contrast": proofs,
+            "grip_inside_projected_opening": True,
+        }
+        options = {
+            "release": "The opening is visible. Release the item now and finish the step.",
+            "hold": "Keep holding the item and finish the step if the lid is in the way.",
+        }
+        ans = self.planner.propose(
+            i + self.nscan,
+            rgb,
+            "Look at the bottom image. Only if the lid is raised to reveal an opening, release while the pad is pressed. The hand is already above the measured opening and can obscure part of it.",
+            options,
+            evidence,
+        )
+        self.hovering = False
+        action = ans["action"]
+        if action == "release":
+            delivery.release_during_step(self.cmd, i, self.carrying)
+            self.pending.clear()
+            self.record = {"program": "finish_step", "route": "local"}
+            self.checkpoint(len(self.cmd.ref) - 1, "end", "Did the item enter the opening?")
+        self.log_decision(i, "visible_opening", ans, action, {"overlap_views": 2})
 
     def verify_mouth(self, i, odom, lens, rgb):
         proofs = [self.first_open, delivery.witness(self.survey, self.receiver_face, odom, lens, rgb)]

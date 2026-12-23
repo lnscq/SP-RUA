@@ -184,3 +184,44 @@ def tip_clearance(cmd, i, p, odom, q):
     shift = r.apply([0.0, p.s * gap, 0.0])
     p.shift(cmd, i, at(cmd, "surround"), shift)
     return {"tick": i, "event": "protect_upright", "shift": shift.tolist(), "remaining_m": float(inward)}
+
+
+def outside_arc(cmd, i, p, odom):
+    """Reserve a free approach corridor for the open thumb before the palm comes level."""
+    if (
+        not isinstance(p, Recovery)
+        or p.stopped
+        or p.retry
+        or p.f["height"] < 2.7 * p.f["width"]
+        or not motion.stable(cmd, i)
+        or "preshape" not in cmd.phases
+    ):
+        return None
+    ready, entry, end = (at(cmd, phase) for phase in ("preshape", "outside", "inspect"))
+    finish = at(cmd, "surround")
+    if not i + 28 < ready < entry <= end < finish - 18:
+        return None
+    wrist = 2 + p.h
+    r = rot(cmd.ref[entry, wrist, 3:])
+    lateral = r.apply([0.0, float(p.s), 0.0])
+    lateral[2] = 0
+    lateral /= np.linalg.norm(lateral)
+    drift = odom.poses[4:, :3].mean(0) - cmd.ref[i, 4:, :3].mean(0)
+    if not np.isfinite(drift).all() or np.linalg.norm(drift) > 0.155:
+        return None
+    observed = np.asarray(p.target)
+    if p.first and p.first["score"] >= 0.68:
+        now = np.array(p.first["center"])
+        if np.linalg.norm(now - observed) < 0.075:
+            observed = 0.60 * now + 0.40 * observed
+    projected = cmd.ref[entry, wrist, :3] + r.apply(p.offset()) + drift
+    reserve = 0.085 + 0.62 * p.f["width"]
+    gap = float((projected - observed) @ lateral)
+    if not 0.021 < gap < reserve - 0.012:
+        return None
+    shift = lateral * min(0.064, reserve - gap)
+    t = np.arange(i, finish)
+    weight = smooth((t - i) / (ready - i)) * smooth((finish - t) / (finish - end))
+    cmd.ref[t, wrist, :3] += weight[:, None] * shift
+    cmd.check(12)
+    return {"event": "outside_arc", "tick": i, "until": end, "gap_m": gap, "shift": shift.tolist()}
