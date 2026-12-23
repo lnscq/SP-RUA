@@ -226,6 +226,10 @@ def test_observation_actions_have_finite_budget():
 
 
 def test_pairs_are_disjoint_training_subsets():
+    from s2b.experience import resets
+
+    if not (resets.DATA2 / "split.json").is_file():
+        pytest.skip("requires the training split from python3 -m s2b.experience.resets")
     dev, val = jobs("dev"), jobs("validation")
     assert len(dev) == len(val) == 18
     assert not {r["id"] for r in dev} & {r["id"] for r in val}

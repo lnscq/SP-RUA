@@ -2,17 +2,33 @@
 
 对 [SparseToBody](https://arxiv.org/abs/2612.09664) 的独立仿真实现。使用宇树 G1 和两只灵心 LinkerHand O6，也支持 RP1 与 DH116S。包含规划、动作编译、冻结策略推理、MuJoCo 仿真、任务评分、视频生成和跟踪器训练代码。
 
-[经验库](experience/README.md) · [学习方法](docs/experience_method.md) · [36 项能力分析](docs/experience_catalog.md) · [上游同步评测](docs/experience_reproduction.md) · [跟踪器训练](docs/training.md) · [子目标重规划实验](SUBGOAL_AGENT.md)
+[训练与在线决策](CONTINUATION.md) · [最新评测与复现](examples/rua_feedback/README.md) · [720 场结果图](examples/rua_feedback/matrix.png) · [经验库](experience/README.md) · [跟踪器训练](docs/training.md) · [子目标对照实验](SUBGOAL_AGENT.md)
 
-## LocoMan-Base 与机载经验
+## G1 + O6 的闭环移动操作
 
-当前入口为 `scripts.experience_rua`。系统在 36 项指令的官方示范和训练环境中学习。Qwen3-VL-8B 根据机载图像和指令描述接触关系，程序按局部几何调用经验或检索同指令示范，Sparse5 与双 O6 执行。跟踪器和视觉语言模型在经验学习阶段都冻结。经验条目来自 Codex 对交互反馈及反例的归纳，程序负责参数比较与轨迹修正。
+当前全量评测入口为 [`scripts.continuation_rua`](scripts/continuation_rua.py)，控制器为 `feedback`。Qwen3-VL-8B-Instruct 负责开局、检查点复核与重规划。本轮没有调用 Astra，也没有复用上轮的模型回答。
+
+1. **离线准备**。冻结 G1/O6 跟踪器，重定向 216 条官方训练示范。结合重复交互中的跟踪误差、手指反馈和失败案例，整理[共享经验和参数](docs/experience_method.md)。
+2. **选择与编译**。8B 从指令和头部左目 RGB 提议接触关系、目标区域和子目标。程序用多帧视差与本体里程计估计局部几何，从共享技能或同指令示范中选取动作，编译成骨盆、双腕、双踝的位姿、躯干朝向和手指时序。
+3. **执行与补救**。Sparse5 以 50 Hz 跟踪身体参考，两只 O6 独立控制。到达检查点时，8B 根据新图像和传感器摘要选择可执行的下一步。[执行器](continuation/supervisor.py)从当前站姿接续动作。策略不读取深度图、物体真值、场景编号或判分反馈。
+
+在 LocoMan-Base 的 36 题 × 20 个原始起点上，每个起点执行一次。**本地 Pass@1 为 388/720（53.89%）**，比经验库基线多通过 7 场。长序列整题通过 20/120（16.67%），按上游有序子目标计算的场均得分为 18.89%，部分得分单列。使用本地改装的 G1 与 O6，保留了 5 个早期开发起点，未提交官方榜单。
+
+[上游汇总](examples/rua_feedback/metrics.txt) · [36 题明细](examples/rua_feedback/tasks.csv) · [六类统计](examples/rua_feedback/categories.csv) · [长序列分步统计](examples/rua_feedback/long_horizon.csv) · [运行条件与核验](examples/rua_feedback/README.md)
+
+复跑本轮需要 MuJoCo 3.2.0、模型、官方数据、冻结技能库与验证清单。下文的 MuJoCo 4.0 快速示例用于早期控制与回放。仓库不含完整评测环境和本地存档。
+
+刚克隆仓库时，可直接在根目录运行 `python3 -I tests/test_feedback_summary.py`。这条命令只用 Python 标准库，核对两轮的逐题、分类和长序列统计。完整测试还需准备 O6 电机库、LocoMan 场景及上游评测模块。
+
+## 经验库基线
+
+上一轮的入口为 [`scripts.experience_rua`](scripts/experience_rua.py)。系统在 36 项指令的官方示范和训练环境中学习。Qwen3-VL-8B 根据机载图像和指令描述接触关系，程序按局部几何调用经验或检索同指令示范，Sparse5 与双 O6 执行。跟踪器和视觉语言模型在经验学习阶段都冻结。经验条目来自 Codex 对交互反馈及反例的归纳，程序负责参数比较与轨迹修正。
 
 - [11 条经验](experience/lessons.json)、[共享参数](experience/options.json)、[示范索引](experience/demonstrations.csv)和[练习证据](experience/evidence.json)可直接查看。抓持和跟踪信号只用于练习。
 - [RUA 测试](docs/experience_reproduction.md)对 36 题各 20 个原始场景逐一执行一次。调用 LocoMan 发布的实时控制循环、原任务判据和汇总函数。只报告 Pass@1。G1＋灵心 O6、本体站姿及控制器为本地适配，未提交官方榜单。
 - [旧版 RUA](docs/rua.md)、[早期机载练习](docs/onboard.md)和[五项开发实验](docs/locoman.md)保留作历史记录，均不计入本次成绩。
 
-本轮本地 Pass@1 为 **381/720（52.92%）**，基础设施错误为 0。旧工程轮因双手日志错误中断，整轮未并入成绩。每个初态使用修正后的同一版本从头执行一次。历史开发实验用过其中五个起点，全部保留。
+基线 Pass@1 为 **381/720（52.92%）**，基础设施错误为 0。旧工程轮因双手日志错误中断，整轮未并入成绩。每个初态使用修正后的同一版本从头执行一次。历史开发实验用过其中五个起点，全部保留。
 
 [上游原始输出](examples/rua_live/metrics.txt) · [逐题统计](examples/rua_live/tasks.csv) · [分类统计](examples/rua_live/categories.csv) · [评测说明](examples/rua_live/README.md)
 
@@ -39,12 +55,14 @@
 ## 代码与输入
 
 - `s2b/` 实现手部装配、轨迹编译、推理、闭环仿真和验收。
+- [`s2b/experience/`](s2b/experience/) 提供[经验学习](docs/experience_method.md)、示范检索和[36 项能力分析](docs/experience_catalog.md)所涉及的技能程序。
+- [`s2b/subgoal/`](s2b/subgoal/) 和 [`s2b/replan/`](s2b/replan/) 定义高层动作选择与复核协议。[`continuation/`](continuation/) 处理当前支撑姿态、抓持复核、接触纠偏与技能接续。
 - `s2b/locoman/` 提供原场景接入、头部相机、动作库、接触建议接口、重放和评分。
 - `prompts/locoman/` 保存实际提示，`plans/locoman/` 是场景标定动作，`examples/locoman/` 为五份 Qwen 输出。
 - `training/` 在 [PartyMimic](https://github.com/Roboparty/PartyMimic) 上完成预训练、O6 惯量适配、后训练和导出。
 - `scripts/` 提供资产下载、基准测试和视频渲染。
 
-仓库只发布代码、输入示例和必要配置。第三方数据、机器人资产、模型权重、实验视频、训练缓存独立存放。G1 的两个本地 ONNX 分别为抱箱用的 `checkpoints/g1_sparse5.onnx` 和五任务用的 `checkpoints/g1_o6_grip.onnx`，部署需同时提供同名 YAML。作者的专用后训练权重未用于这些实验。
+仓库发布代码、配置、输入示例和评测摘要。第三方数据、机器人资产、Qwen 和跟踪器权重、实验视频、训练缓存独立存放。G1 的两个本地 ONNX 分别为抱箱用的 `checkpoints/g1_sparse5.onnx` 和 O6 操作用的 `checkpoints/g1_o6_grip.onnx`，部署需同时提供同名 YAML。作者的专用后训练权重未用于这些实验。仓库中的 `continuation/effect.npz` 只用于效果预测器消融，当前 `feedback` 不加载它。
 
 ## 运行
 
@@ -63,6 +81,7 @@ python3 -m s2b run --robot rp1 --out results/demo_rp1
 
 ```bash
 python3 scripts/prepare.py rp1 g1 locoman checkpoints --mirror "$INPUT_ROOT"
+python3 -m scripts.experience_upstream
 python3 -m s2b run --robot g1 --out results/demo_g1
 python3 -m s2b.locoman.scene
 python3 -m s2b.locoman.examples

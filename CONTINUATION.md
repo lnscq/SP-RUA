@@ -1,6 +1,8 @@
 # G1 + 灵心 O6 的训练、决策与执行
 
-本文对应本地 `experiment/subgoal-agent` 分支的控制版本 `5362ca8`，实验参数为 `--variant feedback`。旧对照 `repair` 已经有 8B 子目标规划和补救。两边都用 Qwen3-VL-8B-Instruct 和同一个 Sparse5。本轮变化集中在如何把一次观测变成下一段**能够从当前身体状态执行的动作**。
+本文对应控制版本 [`5362ca8`](https://github.com/lnscq/SP-RUA/commit/5362ca8e4af7da6545564dd99fb750c54172a837)，实验参数为 `--variant feedback`。旧对照 `repair` 已经有 8B 子目标规划和补救。两边都用 Qwen3-VL-8B-Instruct 和同一个 Sparse5。本轮变化集中在如何把一次观测变成下一段**能够从当前身体状态执行的动作**。
+
+本文中的开发组和留出组均取自训练数据。单独的 [LocoMan-Base 全量复测](examples/rua_feedback/README.md)使用 720 个评测起点，Pass@1 为 53.89%。下文以 `results/` 和 `checkpoints/` 开头的路径指向本地实验档案，GitHub 仓库不含这些文件。
 
 ## 一眼看懂数据流
 

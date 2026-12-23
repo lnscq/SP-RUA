@@ -1,0 +1,7 @@
+﻿task,name,scored_trials,mean_score,max_score,mean_completion,step_1_rate,step_2_rate,step_3_rate,earned_steps,possible_steps,pooled_rate,full,partial,zero,success_rate,exactly_0,exactly_1,exactly_2,exactly_3,step_1_name,step_1_completed,step_1_median_elapsed_s,step_2_name,step_2_completed,step_2_median_elapsed_s,step_3_name,step_3_completed,step_3_median_elapsed_s
+Long-Horizon-Execution/task1,掀开马桶盖并放入皮搋子,20,0.0,2,0.0,0.0,0.0,,0,40,0.0,0,0,20,0.0,20,0,0,,掀开马桶盖,0,,把搋子放入马桶,0,,,,
+Long-Horizon-Execution/task2,取出抽屉里的瓶子装箱并搬上桌,20,0.0,3,0.0,0.0,0.0,0.0,0,60,0.0,0,0,20,0.0,20,0,0,0,从上层抽屉取出瓶子,0,,把瓶子放进箱子,0,,把箱子搬到桌上,0,
+Long-Horizon-Execution/task3,把洗手液放入水槽下的柜子,20,0.0,2,0.0,0.0,0.0,,0,40,0.0,0,0,20,0.0,20,0,0,,拿起皂液瓶,0,,把皂液瓶放进水槽下的柜子,0,,,,
+Long-Horizon-Execution/task4,把柜顶的瓶子放入冰箱并关门,20,0.0,2,0.0,0.0,0.0,,0,40,0.0,0,0,20,0.0,20,0,0,,把瓶子放进冰箱,0,,关好冰箱门,0,,,,
+Long-Horizon-Execution/task5,蜡烛放碗里，再把杯子放进左上抽屉并关上,20,0.4,3,0.13333333333333333,0.4,0.0,0.0,8,60,0.13333333333333333,0,8,12,0.0,12,8,0,0,把蜡烛放进碗里,8,20.060000000000002,把杯子放进左上抽屉,0,,关好抽屉,0,
+Long-Horizon-Execution/task6,拉开顶层抽屉并放入罐子,20,2.0,2,1.0,1.0,1.0,,40,40,1.0,20,0,0,1.0,0,0,20,,拉开上层抽屉,20,10.9,把罐子放进抽屉,20,17.3,,,
