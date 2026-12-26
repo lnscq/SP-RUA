@@ -1,0 +1,1309 @@
+{
+  "created": "2026-12-24T20:14:22.271185+00:00",
+  "status_at_freeze": {
+    "at": "2026-12-24T20:14:14.493731+00:00",
+    "total": 720,
+    "done": 140,
+    "errors": []
+  },
+  "classification": "secondary analysis after the primary runs were specified",
+  "sources": "c16a1a6ea9cd6f82b097f76ad449e3cd6994ab69535025cd51dccd0c305b0754",
+  "memory": "8de9ebd09baddb8b829510ea01ed44d041288d12219ddb6ab3832796ebd84410",
+  "confidence": {
+    "dev_gate6": "dev",
+    "validation_gate": "validation",
+    "gate720": "official"
+  },
+  "gate": "Load the exact same frozen files. Use only confidence-weighted visual re-aiming and the legacy online controller. No new contact recovery, handoff or motor calibrations.",
+  "perturb": {
+    "dataset": "dev only",
+    "reference": "724830f522ce94bbe051b4cccfe7fd20d314cf695e9c2c47afddf2904dd42d12",
+    "schedule": "235da68ce0575877eff0124ac98892bbffac24731987c949fb962f7317abb75d",
+    "rows": [
+      {
+        "id": 2821,
+        "task": "Bimanual-Coordination/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2972,
+        "task": "Bimanual-Coordination/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3037,
+        "task": "Bimanual-Coordination/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3129,
+        "task": "Bimanual-Coordination/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3280,
+        "task": "Bimanual-Coordination/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3371,
+        "task": "Bimanual-Coordination/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4013,
+        "task": "Long-Horizon-Execution/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4059,
+        "task": "Long-Horizon-Execution/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4192,
+        "task": "Long-Horizon-Execution/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4253,
+        "task": "Long-Horizon-Execution/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4354,
+        "task": "Long-Horizon-Execution/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4524,
+        "task": "Long-Horizon-Execution/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1198,
+        "task": "Lower-Body-Control/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1283,
+        "task": "Lower-Body-Control/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1721,
+        "task": "Lower-Body-Control/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3471,
+        "task": "Postural-Adaptation/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3505,
+        "task": "Postural-Adaptation/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3575,
+        "task": "Postural-Adaptation/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3736,
+        "task": "Postural-Adaptation/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3837,
+        "task": "Postural-Adaptation/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3941,
+        "task": "Postural-Adaptation/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 42,
+        "task": "Upper-Body-Manipulation/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 699,
+        "task": "Upper-Body-Manipulation/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 993,
+        "task": "Upper-Body-Manipulation/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1829,
+        "task": "Whole-Body-Coordination/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1985,
+        "task": "Whole-Body-Coordination/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2109,
+        "task": "Whole-Body-Coordination/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2449,
+        "task": "Whole-Body-Coordination/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2599,
+        "task": "Whole-Body-Coordination/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2688,
+        "task": "Whole-Body-Coordination/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2803,
+        "task": "Bimanual-Coordination/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2898,
+        "task": "Bimanual-Coordination/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3050,
+        "task": "Bimanual-Coordination/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3176,
+        "task": "Bimanual-Coordination/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3225,
+        "task": "Bimanual-Coordination/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3391,
+        "task": "Bimanual-Coordination/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4016,
+        "task": "Long-Horizon-Execution/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4080,
+        "task": "Long-Horizon-Execution/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4193,
+        "task": "Long-Horizon-Execution/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4322,
+        "task": "Long-Horizon-Execution/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4383,
+        "task": "Long-Horizon-Execution/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4459,
+        "task": "Long-Horizon-Execution/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1213,
+        "task": "Lower-Body-Control/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1334,
+        "task": "Lower-Body-Control/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1818,
+        "task": "Lower-Body-Control/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3420,
+        "task": "Postural-Adaptation/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3546,
+        "task": "Postural-Adaptation/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3609,
+        "task": "Postural-Adaptation/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3712,
+        "task": "Postural-Adaptation/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3773,
+        "task": "Postural-Adaptation/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3891,
+        "task": "Postural-Adaptation/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 72,
+        "task": "Upper-Body-Manipulation/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 665,
+        "task": "Upper-Body-Manipulation/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 907,
+        "task": "Upper-Body-Manipulation/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1848,
+        "task": "Whole-Body-Coordination/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1939,
+        "task": "Whole-Body-Coordination/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2076,
+        "task": "Whole-Body-Coordination/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2371,
+        "task": "Whole-Body-Coordination/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2601,
+        "task": "Whole-Body-Coordination/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2627,
+        "task": "Whole-Body-Coordination/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2860,
+        "task": "Bimanual-Coordination/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2964,
+        "task": "Bimanual-Coordination/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3045,
+        "task": "Bimanual-Coordination/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3177,
+        "task": "Bimanual-Coordination/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3287,
+        "task": "Bimanual-Coordination/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3359,
+        "task": "Bimanual-Coordination/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4012,
+        "task": "Long-Horizon-Execution/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4083,
+        "task": "Long-Horizon-Execution/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4238,
+        "task": "Long-Horizon-Execution/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4257,
+        "task": "Long-Horizon-Execution/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4433,
+        "task": "Long-Horizon-Execution/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 4506,
+        "task": "Long-Horizon-Execution/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1235,
+        "task": "Lower-Body-Control/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1291,
+        "task": "Lower-Body-Control/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1745,
+        "task": "Lower-Body-Control/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3410,
+        "task": "Postural-Adaptation/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3524,
+        "task": "Postural-Adaptation/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3568,
+        "task": "Postural-Adaptation/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3620,
+        "task": "Postural-Adaptation/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3831,
+        "task": "Postural-Adaptation/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3886,
+        "task": "Postural-Adaptation/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 41,
+        "task": "Upper-Body-Manipulation/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 762,
+        "task": "Upper-Body-Manipulation/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 979,
+        "task": "Upper-Body-Manipulation/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1845,
+        "task": "Whole-Body-Coordination/task1",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1970,
+        "task": "Whole-Body-Coordination/task2",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2057,
+        "task": "Whole-Body-Coordination/task3",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2238,
+        "task": "Whole-Body-Coordination/task4",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2463,
+        "task": "Whole-Body-Coordination/task5",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2710,
+        "task": "Whole-Body-Coordination/task6",
+        "split": "dev",
+        "offset": [
+          0,
+          0
+        ],
+        "start_delta": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "variants": [
+      "opening",
+      "evolved"
+    ],
+    "directions": [
+      "left",
+      "right"
+    ],
+    "neutral": {
+      "opening": "matched_opening",
+      "evolved": "dev_live6"
+    },
+    "target_m": 0.05,
+    "start": 205,
+    "steps": 16,
+    "exclude_pulse_window_in_sensitivity": true,
+    "matching": "replay only the complete frozen opening on the same development reset. After the scan use independent live decisions. Verify equality of commands before the disturbance.",
+    "readout": [
+      "all paired attempts",
+      "pairs where both trials outlive the applied force",
+      "difference of paired effects against neutral",
+      "both directions equally weighted and grouped by reset",
+      "disaggregate long-horizon progress"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+group,n,reference,base,new,base_pct,new_pct,delta_pp,rescued,lost,base_progress,new_progress,improved_progress,worse_progress,paired_exact_p,identical_first_image,identical_opening,identical_first_skill,identical_all_replies
+All,108,old,64,69,59.2593,63.8889,4.6296,5,0,61.7284,65.4321,5,0,0.0625,108,105,108,108
+Long,18,old,1,3,5.5556,16.6667,11.1111,2,0,20.3704,25.9259,2,0,0.5,18,17,18,18
+Five,90,old,63,66,70.0,73.3333,3.3333,3,0,70.0,73.3333,3,0,0.25,90,88,90,90
+Eligible,53,old,15,20,28.3019,37.7358,9.434,5,0,33.3333,40.8805,5,0,0.0625,53,52,53,53
+Overridden,41,old,9,14,21.9512,34.1463,12.1951,5,0,27.2358,36.9919,5,0,0.0625,41,41,41,41

@@ -1,0 +1,22 @@
+{
+  "checked_pairs": 360,
+  "videos_sha256_checked": 1080,
+  "identical_openings": 360,
+  "rescores_matched": 720,
+  "states": 1304898,
+  "calls": {
+    "qwen": 2548,
+    "astra": 2446
+  },
+  "pairs": {
+    "both_pass": 157,
+    "both_fail": 162,
+    "qwen_only": 33,
+    "astra_only": 8
+  },
+  "unique_first_rgb": 283,
+  "successes": {
+    "qwen": 190,
+    "astra": 165
+  }
+}

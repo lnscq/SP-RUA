@@ -1,0 +1,15 @@
+task,step,goal,n,opening,gate,online
+Long-Horizon-Execution/task1,1,掀开马桶盖,20,15,0,15
+Long-Horizon-Execution/task1,2,把搋子放入马桶,20,1,0,2
+Long-Horizon-Execution/task2,1,从上层抽屉取出瓶子,20,0,0,0
+Long-Horizon-Execution/task2,2,把瓶子放进箱子,20,0,0,0
+Long-Horizon-Execution/task2,3,把箱子搬到桌上,20,0,0,0
+Long-Horizon-Execution/task3,1,拿起皂液瓶,20,0,0,0
+Long-Horizon-Execution/task3,2,把皂液瓶放进水槽下的柜子,20,0,0,0
+Long-Horizon-Execution/task4,1,把瓶子放进冰箱,20,0,0,0
+Long-Horizon-Execution/task4,2,关好冰箱门,20,0,0,0
+Long-Horizon-Execution/task5,1,把蜡烛放进碗里,20,3,9,10
+Long-Horizon-Execution/task5,2,把杯子放进左上抽屉,20,0,0,0
+Long-Horizon-Execution/task5,3,关好抽屉,20,0,0,0
+Long-Horizon-Execution/task6,1,拉开上层抽屉,20,20,20,20
+Long-Horizon-Execution/task6,2,把罐子放进抽屉,20,20,20,20

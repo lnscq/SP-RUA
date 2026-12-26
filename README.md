@@ -2,11 +2,13 @@
 
 对 [SparseToBody](https://arxiv.org/abs/2612.09664) 的独立仿真实现。使用宇树 G1 和两只灵心 LinkerHand O6，也支持 RP1 与 DH116S。包含规划、动作编译、冻结策略推理、MuJoCo 仿真、任务评分、视频生成和跟踪器训练代码。
 
-[训练与在线决策](CONTINUATION.md) · [最新评测与复现](examples/rua_feedback/README.md) · [720 场结果图](examples/rua_feedback/matrix.png) · [经验库](experience/README.md) · [跟踪器训练](docs/training.md) · [子目标对照实验](SUBGOAL_AGENT.md)
+[训练与在线决策](CONTINUATION.md) · [消融与对比数据](examples/locoman_experiments/README.md) · [历史反馈版评测与复现](examples/rua_feedback/README.md) · [720 场结果图](examples/rua_feedback/matrix.png) · [经验库](experience/README.md) · [跟踪器训练](docs/training.md) · [子目标对照实验](SUBGOAL_AGENT.md)
 
 ## G1 + O6 的闭环移动操作
 
-当前全量评测入口为 [`scripts.continuation_rua`](scripts/continuation_rua.py)，控制器为 `feedback`。Qwen3-VL-8B-Instruct 负责开局、检查点复核与重规划。本轮没有调用 Astra，也没有复用上轮的模型回答。
+新版在线重规划通过 399/720 场，仅开局通过 392/720 场。[逐场记录与统计复核](examples/locoman_experiments/README.md)单独发布，本次数据更新未包含新版控制器源码。
+
+下文介绍历史反馈版（388/720），评测入口为 [`scripts.continuation_rua`](scripts/continuation_rua.py)，控制器为 `feedback`。Qwen3-VL-8B-Instruct 负责开局、检查点复核与重规划。本轮没有调用 Astra，也没有复用上轮的模型回答。
 
 1. **离线准备**。冻结 G1/O6 跟踪器，重定向 216 条官方训练示范。结合重复交互中的跟踪误差、手指反馈和失败案例，整理[共享经验和参数](docs/experience_method.md)。
 2. **选择与编译**。8B 从指令和头部左目 RGB 提议接触关系、目标区域和子目标。程序用多帧视差与本体里程计估计局部几何，从共享技能或同指令示范中选取动作，编译成骨盆、双腕、双踝的位姿、躯干朝向和手指时序。

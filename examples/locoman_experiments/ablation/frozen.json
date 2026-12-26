@@ -1,0 +1,36 @@
+{
+  "original": "95de4e535c832edf2f6b4096f68ec1b4e2ccf38cc4dd15fc947a449f560f12d1",
+  "protocol": "25bc9b0dfd9aa2fafa6983c5001c57399c067af8b2c8075f473d348962d8ec5c",
+  "schedule": "235da68ce0575877eff0124ac98892bbffac24731987c949fb962f7317abb75d",
+  "lanes": {
+    "memory": [
+      0,
+      1
+    ],
+    "once": [
+      2
+    ],
+    "stance": [
+      3,
+      4,
+      5
+    ],
+    "object": [
+      6,
+      7
+    ]
+  },
+  "created": "2026-12-24T09:37:58.786951+00:00",
+  "model": {
+    "Qwen3VL-8B-Instruct-Q4_K_M.gguf": "67d1659bfe71b89d50b45a4ad1a9e5b997e5bb16ce5da66a6a6167abd569e9e2",
+    "mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf": "c6ba85508d82f42590e6eb77d5340369ab6fecf107a7561d809523d8aa5f3bfd"
+  },
+  "versions": {
+    "mujoco": "3.2.0",
+    "python": "3.12.13",
+    "numpy": "2.3.5",
+    "scipy": "1.18.1",
+    "cv2": "5.0.0",
+    "onnxruntime": "1.32.0"
+  }
+}

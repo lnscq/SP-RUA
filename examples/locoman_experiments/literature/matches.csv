@@ -1,0 +1,6 @@
+ID,Local ID,Instruction,Metric,GR00T N1.7,π0.5,Ψ0,MotionWAM,OpenWAM,WB-WAM,SP-RUA local
+13,Lower-Body-Control/task3,Kick the ball into the goal.,success,20.00,70.00,30.00,40.00,30.00,30.00,95.0
+24,Upper-Body-Manipulation/task1,"Open the microwave door, then close it.",success,70.00,5.00,70.00,5.00,45.00,50.00,100.0
+36,Upper-Body-Manipulation/task2,Close the laptop on the workbench.,success,10.00,0.00,0.00,5.00,0.00,15.00,100.0
+73,Whole-Body-Coordination/task6,Push the cart into the garage.,success,65.00,90.00,55.00,100.00,20.00,95.00,100.0
+113,Long-Horizon-Execution/task3,Put the soap dispenser in the cabinet under the sink.,ordered progress,35.00,2.50,0.00,2.50,0.00,10.00,0.0

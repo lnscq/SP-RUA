@@ -1,0 +1,7 @@
+subset,n,tasks,base,new,wins,losses,gain_pp,progress_pp,improved_tasks,worse_tasks,paired_p,task_flip_p,task_flip_progress_p
+held,199,15,0,0,0,0,0.0,0.67002,0,0,1.0,1.0,1.0
+repeated_scan,174,13,0,0,0,0,0.0,1.341,0,0,1.0,1.0,1.0
+pressed,17,1,0,7,7,0,41.17647,41.17647,1,0,0.015625,1.0,1.0
+realigned,25,5,7,6,3,4,-4.0,-0.0,1,1,1.0,1.0,1.0
+recompiled,3,1,0,0,0,0,0.0,0.0,0,0,1.0,1.0,1.0
+repaired_contact,19,4,0,0,0,0,0.0,0.0,0,0,1.0,1.0,1.0

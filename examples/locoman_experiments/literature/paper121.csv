@@ -1,0 +1,122 @@
+ID,Instruction,Metric,GR00T N1.7,π0.5,Ψ0,MotionWAM,OpenWAM,WB-WAM
+1,Kick the soccer ball into the goal.,success,80.00,55.00,45.00,35.00,20.00,65.00
+2,Step on the pedal to open the trash bin.,success,95.00,100.00,90.00,60.00,95.00,95.00
+3,Step over the low barrier on the floor.,success,95.00,90.00,90.00,90.00,80.00,90.00
+4,Open the trash bin using its foot pedal.,success,90.00,95.00,85.00,95.00,90.00,85.00
+5,Push the door open with your knee.,success,70.00,0.00,50.00,25.00,35.00,95.00
+6,Press down on the pedal to open the bin lid.,success,85.00,95.00,95.00,85.00,95.00,90.00
+7,"Run up to the barrier, step over it, and stand still.",success,85.00,25.00,100.00,45.00,85.00,85.00
+8,Use the foot pedal to open the trash bin.,success,95.00,85.00,90.00,95.00,90.00,90.00
+9,Kick the bottle forward along the floor.,success,90.00,75.00,0.00,45.00,10.00,45.00
+10,Open the bin lid by pressing the pedal.,success,95.00,85.00,100.00,100.00,95.00,95.00
+11,Step over the log on the ground.,success,95.00,95.00,90.00,90.00,95.00,90.00
+12,Step on the trash bin pedal to lift the lid.,success,95.00,100.00,90.00,90.00,95.00,100.00
+13,Kick the ball into the goal.,success,20.00,70.00,30.00,40.00,30.00,30.00
+14,Open the trash bin with the foot pedal.,success,95.00,95.00,95.00,95.00,95.00,85.00
+15,Use your leg to push the door open.,success,90.00,85.00,90.00,90.00,100.00,100.00
+16,Press the pedal to raise the trash bin lid.,success,85.00,95.00,80.00,85.00,95.00,95.00
+17,"Take a running start, step over the triangular barrier, and finish standing upright.",success,95.00,40.00,90.00,30.00,90.00,85.00
+18,Step on the foot pedal to open the lid.,success,95.00,80.00,90.00,90.00,90.00,95.00
+19,Step over the low barbed-wire obstacle.,success,85.00,95.00,90.00,65.00,85.00,95.00
+20,Open the trash bin by stepping on its pedal.,success,95.00,85.00,95.00,85.00,95.00,85.00
+21,"Run up to the shrubs, step over them, and stand still.",success,95.00,30.00,85.00,40.00,85.00,100.00
+22,Use your foot to press the pedal and open the bin.,success,100.00,85.00,95.00,95.00,90.00,90.00
+23,Put the drink can from the table into the storage box.,success,30.00,95.00,10.00,80.00,55.00,90.00
+24,"Open the microwave door, then close it.",success,70.00,5.00,70.00,5.00,45.00,50.00
+25,Pick up the bottle from the table and place it in the crate.,success,50.00,55.00,30.00,25.00,20.00,95.00
+26,Put the bottle from the round table into the trash bin.,success,25.00,75.00,10.00,40.00,20.00,75.00
+27,Place the cylinder from the table into the basket.,success,65.00,90.00,30.00,25.00,55.00,90.00
+28,Open the top drawer of the cabinet.,success,45.00,55.00,65.00,65.00,70.00,85.00
+29,Move the cola bottle from the table into the cardboard box.,success,75.00,65.00,35.00,30.00,10.00,95.00
+30,Open the lower refrigerator door.,success,85.00,90.00,45.00,100.00,35.00,95.00
+31,Take the mug from the table and put it in the crate.,success,70.00,30.00,15.00,45.00,15.00,85.00
+32,"Put the can from the table into the trash bin, opening the lid first.",success,30.00,5.00,0.00,5.00,0.00,15.00
+33,Put the bottle from the table into the crate.,success,65.00,70.00,20.00,50.00,30.00,95.00
+34,Press the door handle down and push the door open.,success,75.00,45.00,30.00,15.00,70.00,50.00
+35,Place the red block from the table into the storage box.,success,95.00,100.00,45.00,80.00,80.00,90.00
+36,Close the laptop on the workbench.,success,10.00,0.00,0.00,5.00,0.00,15.00
+37,Move the cylinder from the table into the crate.,success,35.00,40.00,5.00,5.00,45.00,95.00
+38,Open the trash bin lid and put the bottle from the table inside.,success,15.00,5.00,0.00,0.00,15.00,20.00
+39,Place the bottle from the table in the storage tub.,success,80.00,65.00,35.00,55.00,20.00,100.00
+40,Pull open the upper door of the refrigerator.,success,100.00,90.00,55.00,85.00,40.00,90.00
+41,Move the cola bottle from the round table into the box on the other table.,success,70.00,40.00,10.00,30.00,30.00,90.00
+42,Put the candle from the cabinet into the wastebasket.,success,65.00,85.00,0.00,10.00,0.00,80.00
+43,Pick up the cylinder on the table and put it in the crate.,success,45.00,85.00,10.00,5.00,55.00,90.00
+44,Push the door open after pressing down the handle.,success,15.00,90.00,75.00,70.00,35.00,95.00
+45,Take the bottle from the cabinet and put it in the trash bin.,success,10.00,60.00,0.00,10.00,0.00,15.00
+46,Pick up the watering can from the floor.,success,60.00,15.00,0.00,0.00,20.00,30.00
+47,Open the bottom drawer of the cabinet.,success,0.00,50.00,25.00,25.00,10.00,30.00
+48,Move the watering can from the floor onto the table.,success,50.00,35.00,5.00,15.00,5.00,35.00
+49,Move the can to the shelf immediately below it.,success,65.00,60.00,15.00,60.00,45.00,90.00
+50,Pick up the watering can from the low table.,success,20.00,35.00,15.00,40.00,10.00,50.00
+51,Lift the cylinder from the floor.,success,0.00,0.00,0.00,0.00,0.00,0.00
+52,Pick up the watering can and place it on the table.,success,30.00,25.00,5.00,20.00,0.00,40.00
+53,Put the mug from the tabletop onto the shelf underneath.,success,20.00,25.00,10.00,15.00,0.00,60.00
+54,Take the watering can from the floor and set it on the table.,success,50.00,20.00,5.00,15.00,20.00,30.00
+55,Place the can on the shelf immediately above it.,success,65.00,30.00,5.00,15.00,5.00,70.00
+56,Lift the watering can off the floor.,success,30.00,10.00,10.00,0.00,10.00,35.00
+57,Pick up the shopping basket from the floor.,success,80.00,90.00,30.00,60.00,50.00,75.00
+58,Put the watering can from the floor on the table.,success,5.00,5.00,10.00,0.00,0.00,25.00
+59,Move the scrub brush from the cart’s top shelf to its bottom shelf.,success,65.00,50.00,15.00,20.00,15.00,80.00
+60,Pick up the watering can from the floor and put it on the table.,success,15.00,25.00,10.00,15.00,0.00,20.00
+61,Pick up the bowl from the coffee table.,success,15.00,45.00,35.00,25.00,15.00,80.00
+62,Move the watering can from the floor to the top of the cabinet.,success,45.00,60.00,0.00,25.00,0.00,55.00
+63,Put the can one shelf lower.,success,55.00,100.00,5.00,75.00,35.00,95.00
+64,Lift the watering can from the floor onto the table.,success,60.00,20.00,0.00,25.00,0.00,55.00
+65,Move the basket from the table to the floor.,success,65.00,70.00,30.00,40.00,0.00,90.00
+66,Pick up the watering can from the ground and set it on the table.,success,70.00,55.00,10.00,30.00,0.00,60.00
+67,Throw the potato on the bed into the trash bin.,success,15.00,5.00,0.00,5.00,0.00,15.00
+68,Move the watering can from the floor to the table.,success,40.00,55.00,0.00,30.00,10.00,60.00
+69,Move the kettle from the tabletop to the lower shelf.,success,35.00,0.00,0.00,0.00,0.00,0.00
+70,Move the can down to the next shelf.,success,0.00,95.00,35.00,65.00,45.00,95.00
+71,Pick up the yogurt drink bottle from the floor and stand up holding it.,success,5.00,15.00,0.00,10.00,15.00,0.00
+72,Use the foot pedal to open the bin and put the cola bottle from the table inside.,success,10.00,5.00,5.00,55.00,5.00,45.00
+73,Push the cart into the garage.,success,65.00,90.00,55.00,100.00,20.00,95.00
+74,Put the hourglass from the workbench into the bottom drawer.,success,20.00,35.00,5.00,15.00,10.00,85.00
+75,"Pick up the tennis ball from the floor, then stand up with it.",success,15.00,10.00,5.00,10.00,15.00,10.00
+76,Put the red block from the cabinet into the trash bin using the foot pedal.,success,15.00,30.00,5.00,0.00,15.00,20.00
+77,Push the office chair toward the desk.,success,85.00,50.00,20.00,60.00,50.00,95.00
+78,Move the rack from the workbench into its bottom drawer.,success,10.00,35.00,25.00,5.00,5.00,50.00
+79,Pick up the citrus drink bottle from the ground and return to standing.,success,5.00,0.00,5.00,10.00,0.00,15.00
+80,Step on the bin pedal and place the cola bottle from the cabinet inside.,success,30.00,20.00,15.00,5.00,5.00,85.00
+81,Push the cart carrying the box into the garage.,success,100.00,100.00,100.00,90.00,100.00,100.00
+82,Place the scanner from the workbench in the bottom drawer.,success,15.00,30.00,15.00,15.00,5.00,50.00
+83,"Pick up the coffee bottle from the floor, then stand up with it.",success,0.00,15.00,5.00,15.00,15.00,10.00
+84,Put the cola bottle from the table into the bin using the foot pedal.,success,25.00,95.00,5.00,55.00,45.00,90.00
+85,Move the office chair toward the desk by pushing it.,success,65.00,70.00,70.00,75.00,65.00,85.00
+86,Lift the box from the round table using both hands.,success,65.00,10.00,5.00,15.00,5.00,85.00
+87,Open the top drawer and put the drink can inside.,success,85.00,95.00,15.00,70.00,20.00,90.00
+88,Pick up the crate from the floor with both hands.,success,90.00,90.00,25.00,65.00,45.00,95.00
+89,Take the bottle out of the top drawer and put it in the box on the table.,success,35.00,15.00,5.00,0.00,0.00,35.00
+90,Open the book on the table.,success,90.00,60.00,5.00,55.00,25.00,95.00
+91,Move the can from the cabinet top into the top drawer.,success,20.00,85.00,5.00,60.00,45.00,85.00
+92,Move the cargo box from the table onto the hand truck.,success,40.00,65.00,0.00,90.00,0.00,90.00
+93,Pull out the top drawer and place the can in it.,success,5.00,85.00,35.00,65.00,65.00,90.00
+94,Pick up the bottle from the low table.,success,0.00,35.00,5.00,10.00,5.00,10.00
+95,Put the bottle from the table into the cabinet’s top drawer.,success,75.00,55.00,10.00,20.00,20.00,95.00
+96,Pick up the box from the floor and place it on the table.,success,0.00,0.00,0.00,0.00,0.00,5.00
+97,Put the red block from the cabinet top into the top drawer.,success,70.00,20.00,10.00,30.00,20.00,40.00
+98,Move the vase from the table to the floor.,success,60.00,20.00,30.00,10.00,10.00,90.00
+99,Put the can in the top drawer after opening it.,success,55.00,100.00,15.00,55.00,45.00,100.00
+100,Move the crate to the shelf directly below it.,success,25.00,20.00,20.00,25.00,60.00,30.00
+101,Take the cylinder out of the top drawer and place it in the crate on the table.,success,5.00,15.00,0.00,5.00,0.00,20.00
+102,Lift the box from the floor onto the table.,success,45.00,80.00,5.00,65.00,0.00,65.00
+103,"Open the top drawer, then place the drink can inside.",success,35.00,20.00,0.00,30.00,5.00,35.00
+104,Pick up the stool with both hands and carry it.,success,20.00,25.00,0.00,15.00,0.00,40.00
+105,"Put the block from the cabinet top into the top drawer, then close the drawer.",success,25.00,5.00,0.00,5.00,0.00,20.00
+106,Pick up the crate from the floor and place it on the second shelf from the bottom.,success,5.00,0.00,0.00,0.00,0.00,10.00
+107,Pull open the top drawer and put the drink can inside.,success,70.00,45.00,10.00,55.00,30.00,85.00
+108,Move the storage box from the cabinet top onto the table.,success,60.00,35.00,0.00,10.00,10.00,65.00
+109,Put the bottle from the cabinet into the upper refrigerator compartment and close the door.,ordered progress,31.67,15.00,13.33,33.33,21.67,80.00
+110,"Put the mug in the basket, then pick up the basket.",ordered progress,27.50,32.50,5.00,2.50,2.50,37.50
+111,Open the toilet lid and place the plunger in the toilet bowl.,ordered progress,47.50,17.50,17.50,40.00,12.50,52.50
+112,Put the red block in the trash bin and the cola bottle in the crate.,ordered progress,32.50,45.00,17.50,30.00,47.50,77.50
+113,Put the soap dispenser in the cabinet under the sink.,ordered progress,35.00,2.50,0.00,2.50,0.00,10.00
+114,"Put the bottle from the cabinet into the middle refrigerator drawer, then close the drawer and lower door.",ordered progress,31.00,9.00,1.00,13.00,4.00,29.00
+115,"Take the bottle out of the top drawer, put it in the basket, and move the basket onto the table.",ordered progress,43.33,33.33,26.67,33.33,13.33,43.33
+116,"Take the tube out of the cabinet under the sink, close the cabinet door, and put the tube in the sink.",ordered progress,0.00,3.33,0.00,1.67,0.00,33.33
+117,Place the cylinder in the trash bin and put the cola bottle in the crate.,ordered progress,0.00,0.00,2.50,2.50,5.00,20.00
+118,"Move the wine bottle from the cabinet into the refrigerator, then close the door.",ordered progress,36.67,3.33,0.00,6.67,0.00,16.67
+119,"Put the candle in the bowl, then place the mug in the upper-left drawer and close it.",ordered progress,43.33,26.67,10.00,5.00,6.67,35.00
+120,"Put the bottle in the basket, then step on the trash bin pedal and put the red block inside.",ordered progress,8.33,15.00,0.00,8.33,10.00,36.67
+121,Open the lower refrigerator door and pull out the bottom drawer.,ordered progress,27.50,47.50,37.50,17.50,50.00,75.00

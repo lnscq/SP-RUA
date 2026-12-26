@@ -1,0 +1,32 @@
+% Requires booktabs
+% 20/20 scenes per task. Pulse subset 20/20.
+\begin{table*}[t]\centering\small
+\caption{Pass@1 (\%) on 30 tasks, 20 starts per task.}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & LBC & PA & WBC & UBM & BC & Overall \\ \midrule
+Full & 95.00 & 24.17 & 50.83 & 92.50 & 44.17 & 61.33 \\
+w/o interaction library & 44.17 & 0.00 & 35.00 & 16.67 & 5.83 & 20.33 \\
+w/o online review and recovery & 95.83 & 27.50 & 49.17 & 90.83 & 43.33 & 61.33 \\
+Base shift $\pm 5$ cm & 91.67 & 26.67 & 54.17 & 83.33 & 39.17 & 59.00 \\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[t]\centering\small
+\caption{Long-horizon scores and overall Pass@1 (\%), 20 starts per task. Changes relative to Full.}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Method & LHE pass & LHE progress & Passed & All & $\Delta$ (pp) & Gained & Lost \\ \midrule
+Full & 16.67 & 18.89 & 388/720 & 53.89 & +0.00 & 0 & 0 \\
+w/o interaction library & 0.00 & 5.83 & 122/720 & 16.94 & -36.94 & 6 & 272 \\
+w/o online review and recovery & 16.67 & 17.50 & 388/720 & 53.89 & +0.00 & 9 & 9 \\
+Base shift $\pm 5$ cm & 0.83 & 7.08 & 355/720 & 49.31 & -4.58 & 34 & 67 \\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{table*}[t]\centering\small
+\caption{Object pulse diagnostic on 30 eligible tasks, 20 starts per task.}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Passed & Pass@1 (\%) & $\Delta$ (pp) & Gained & Lost \\ \midrule
+Matched control & 269/600 & 44.83 & +0.00 & 0 & 0 \\
+Object pulse & 238/600 & 39.67 & -5.17 & 17 & 48 \\
+\bottomrule\end{tabular}\end{table*}

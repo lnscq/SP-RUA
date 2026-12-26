@@ -1,0 +1,31 @@
+{
+  "sources": [
+    "official720"
+  ],
+  "episodes": 27,
+  "proposals": 27,
+  "selected": 19,
+  "relocalized": 11,
+  "lift": 11,
+  "retry_episodes": 19,
+  "contexts": {
+    "isolated_finger/compact": 13,
+    "empty_close/tall": 6
+  },
+  "stops": {
+    "": 11,
+    "unsupported_reentry_pose": 8
+  },
+  "origins": {
+    "alternative_after_memory_veto": 13,
+    "qwen": 6
+  },
+  "outcome": {
+    "finger_conflict": 9,
+    "withdrew": 8,
+    "orientation_not_verified": 8,
+    "resistance_during_carry": 1,
+    "empty_during_carry": 1
+  },
+  "passed": 0
+}

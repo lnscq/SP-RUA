@@ -1,0 +1,121 @@
+id,task,scene,instruction,full_pass,once_pass,full,once,full_program,once_program
+12,Long-Horizon-Execution/task1,scene_00,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+13,Long-Horizon-Execution/task2,scene_00,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+14,Long-Horizon-Execution/task3,scene_00,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+15,Long-Horizon-Execution/task4,scene_00,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+16,Long-Horizon-Execution/task5,scene_00,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.3333333333333333,0.0,sequence,sequence
+17,Long-Horizon-Execution/task6,scene_00,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+48,Long-Horizon-Execution/task1,scene_01,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+49,Long-Horizon-Execution/task2,scene_01,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+50,Long-Horizon-Execution/task3,scene_01,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+51,Long-Horizon-Execution/task4,scene_01,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+52,Long-Horizon-Execution/task5,scene_01,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.3333333333333333,0.0,sequence,sequence
+53,Long-Horizon-Execution/task6,scene_01,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+84,Long-Horizon-Execution/task1,scene_02,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+85,Long-Horizon-Execution/task2,scene_02,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+86,Long-Horizon-Execution/task3,scene_02,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+87,Long-Horizon-Execution/task4,scene_02,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+88,Long-Horizon-Execution/task5,scene_02,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+89,Long-Horizon-Execution/task6,scene_02,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+120,Long-Horizon-Execution/task1,scene_03,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+121,Long-Horizon-Execution/task2,scene_03,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+122,Long-Horizon-Execution/task3,scene_03,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+123,Long-Horizon-Execution/task4,scene_03,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+124,Long-Horizon-Execution/task5,scene_03,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.3333333333333333,0.0,sequence,sequence
+125,Long-Horizon-Execution/task6,scene_03,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+156,Long-Horizon-Execution/task1,scene_04,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+157,Long-Horizon-Execution/task2,scene_04,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+158,Long-Horizon-Execution/task3,scene_04,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+159,Long-Horizon-Execution/task4,scene_04,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+160,Long-Horizon-Execution/task5,scene_04,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+161,Long-Horizon-Execution/task6,scene_04,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+192,Long-Horizon-Execution/task1,scene_05,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+193,Long-Horizon-Execution/task2,scene_05,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+194,Long-Horizon-Execution/task3,scene_05,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+195,Long-Horizon-Execution/task4,scene_05,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+196,Long-Horizon-Execution/task5,scene_05,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+197,Long-Horizon-Execution/task6,scene_05,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+228,Long-Horizon-Execution/task1,scene_06,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+229,Long-Horizon-Execution/task2,scene_06,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+230,Long-Horizon-Execution/task3,scene_06,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+231,Long-Horizon-Execution/task4,scene_06,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+232,Long-Horizon-Execution/task5,scene_06,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.3333333333333333,0.3333333333333333,sequence,sequence
+233,Long-Horizon-Execution/task6,scene_06,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+264,Long-Horizon-Execution/task1,scene_07,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+265,Long-Horizon-Execution/task2,scene_07,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+266,Long-Horizon-Execution/task3,scene_07,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+267,Long-Horizon-Execution/task4,scene_07,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+268,Long-Horizon-Execution/task5,scene_07,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.3333333333333333,0.0,sequence,sequence
+269,Long-Horizon-Execution/task6,scene_07,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+300,Long-Horizon-Execution/task1,scene_08,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+301,Long-Horizon-Execution/task2,scene_08,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+302,Long-Horizon-Execution/task3,scene_08,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+303,Long-Horizon-Execution/task4,scene_08,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+304,Long-Horizon-Execution/task5,scene_08,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.3333333333333333,0.0,sequence,sequence
+305,Long-Horizon-Execution/task6,scene_08,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+336,Long-Horizon-Execution/task1,scene_09,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+337,Long-Horizon-Execution/task2,scene_09,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+338,Long-Horizon-Execution/task3,scene_09,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+339,Long-Horizon-Execution/task4,scene_09,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+340,Long-Horizon-Execution/task5,scene_09,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.3333333333333333,0.3333333333333333,sequence,sequence
+341,Long-Horizon-Execution/task6,scene_09,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+372,Long-Horizon-Execution/task1,scene_10,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+373,Long-Horizon-Execution/task2,scene_10,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+374,Long-Horizon-Execution/task3,scene_10,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+375,Long-Horizon-Execution/task4,scene_10,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+376,Long-Horizon-Execution/task5,scene_10,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+377,Long-Horizon-Execution/task6,scene_10,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+408,Long-Horizon-Execution/task1,scene_11,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+409,Long-Horizon-Execution/task2,scene_11,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+410,Long-Horizon-Execution/task3,scene_11,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+411,Long-Horizon-Execution/task4,scene_11,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+412,Long-Horizon-Execution/task5,scene_11,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+413,Long-Horizon-Execution/task6,scene_11,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+444,Long-Horizon-Execution/task1,scene_12,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+445,Long-Horizon-Execution/task2,scene_12,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+446,Long-Horizon-Execution/task3,scene_12,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+447,Long-Horizon-Execution/task4,scene_12,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+448,Long-Horizon-Execution/task5,scene_12,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+449,Long-Horizon-Execution/task6,scene_12,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+480,Long-Horizon-Execution/task1,scene_13,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+481,Long-Horizon-Execution/task2,scene_13,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+482,Long-Horizon-Execution/task3,scene_13,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+483,Long-Horizon-Execution/task4,scene_13,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+484,Long-Horizon-Execution/task5,scene_13,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+485,Long-Horizon-Execution/task6,scene_13,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+516,Long-Horizon-Execution/task1,scene_14,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+517,Long-Horizon-Execution/task2,scene_14,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+518,Long-Horizon-Execution/task3,scene_14,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+519,Long-Horizon-Execution/task4,scene_14,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+520,Long-Horizon-Execution/task5,scene_14,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.3333333333333333,sequence,sequence
+521,Long-Horizon-Execution/task6,scene_14,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+552,Long-Horizon-Execution/task1,scene_15,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+553,Long-Horizon-Execution/task2,scene_15,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+554,Long-Horizon-Execution/task3,scene_15,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+555,Long-Horizon-Execution/task4,scene_15,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+556,Long-Horizon-Execution/task5,scene_15,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+557,Long-Horizon-Execution/task6,scene_15,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+588,Long-Horizon-Execution/task1,scene_16,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+589,Long-Horizon-Execution/task2,scene_16,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+590,Long-Horizon-Execution/task3,scene_16,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+591,Long-Horizon-Execution/task4,scene_16,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+592,Long-Horizon-Execution/task5,scene_16,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.3333333333333333,0.0,sequence,sequence
+593,Long-Horizon-Execution/task6,scene_16,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+624,Long-Horizon-Execution/task1,scene_17,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+625,Long-Horizon-Execution/task2,scene_17,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+626,Long-Horizon-Execution/task3,scene_17,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+627,Long-Horizon-Execution/task4,scene_17,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+628,Long-Horizon-Execution/task5,scene_17,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+629,Long-Horizon-Execution/task6,scene_17,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+660,Long-Horizon-Execution/task1,scene_18,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+661,Long-Horizon-Execution/task2,scene_18,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+662,Long-Horizon-Execution/task3,scene_18,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+663,Long-Horizon-Execution/task4,scene_18,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+664,Long-Horizon-Execution/task5,scene_18,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+665,Long-Horizon-Execution/task6,scene_18,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
+696,Long-Horizon-Execution/task1,scene_19,"Open the toilet lid, then put the plunger in the toilet.",0,0,0.0,0.0,sequence,sequence
+697,Long-Horizon-Execution/task2,scene_19,"Take the bottle out of the top drawer, then put it in the box, then move the box onto the table.",0,0,0.0,0.0,sequence,sequence
+698,Long-Horizon-Execution/task3,scene_19,Put the soap dispenser in the cabinet under the sink.,0,0,0.0,0.0,sequence,sequence
+699,Long-Horizon-Execution/task4,scene_19,"Put the bottle from the cabinet top into the fridge, then close the fridge door.",0,0,0.0,0.0,sequence,sequence
+700,Long-Horizon-Execution/task5,scene_19,"Put the candle in the bowl, then put the mug in the upper left drawer of the dresser, then close the drawer.",0,0,0.0,0.0,sequence,sequence
+701,Long-Horizon-Execution/task6,scene_19,"Open the top drawer, then put the can inside.",1,1,1.0,1.0,pull+sweep,pull+sweep
