@@ -1,8 +1,10 @@
 # SP-RUA
 
-对 [SparseToBody](https://arxiv.org/abs/2612.09664) 的独立仿真实现。使用宇树 G1 和两只灵心 LinkerHand O6，也支持 RP1 与 DH116S。包含规划、动作编译、冻结策略推理、MuJoCo 仿真、任务评分、视频生成和跟踪器训练代码。
+SP-RUA 是一个面向人形机器人闭环移动操作的仿真框架。视觉语言模型将任务拆分为子目标，动作编译器结合交互经验库生成五点位姿参考，由 Sparse5 跟踪执行。执行过程中，模型根据新观测复查进度并调整后续动作。
 
-[训练与在线决策](CONTINUATION.md) · [消融与对比数据](examples/locoman_experiments/README.md) · [历史反馈版评测与复现](examples/rua_feedback/README.md) · [720 场结果图](examples/rua_feedback/matrix.png) · [经验库](experience/README.md) · [跟踪器训练](docs/training.md) · [子目标对照实验](SUBGOAL_AGENT.md)
+系统使用宇树 G1 和两只灵心 LinkerHand O6，也支持 RP1 与 DH116S。仓库包含规划、动作编译、冻结策略推理、MuJoCo 仿真、任务评分、视频生成和跟踪器训练代码。
+
+[训练与在线决策](CONTINUATION.md) · [消融与对比数据](examples/locoman_experiments/README.md) · [历史反馈版评测与运行说明](examples/rua_feedback/README.md) · [720 场结果图](examples/rua_feedback/matrix.png) · [经验库](experience/README.md) · [跟踪器训练](docs/training.md) · [子目标对照实验](SUBGOAL_AGENT.md)
 
 ## G1 + O6 的闭环移动操作
 
@@ -64,7 +66,7 @@
 - `training/` 在 [PartyMimic](https://github.com/Roboparty/PartyMimic) 上完成预训练、O6 惯量适配、后训练和导出。
 - `scripts/` 提供资产下载、基准测试和视频渲染。
 
-仓库发布代码、配置、输入示例和评测摘要。第三方数据、机器人资产、Qwen 和跟踪器权重、实验视频、训练缓存独立存放。G1 的两个本地 ONNX 分别为抱箱用的 `checkpoints/g1_sparse5.onnx` 和 O6 操作用的 `checkpoints/g1_o6_grip.onnx`，部署需同时提供同名 YAML。作者的专用后训练权重未用于这些实验。仓库中的 `continuation/effect.npz` 只用于效果预测器消融，当前 `feedback` 不加载它。
+仓库发布代码、配置、输入示例和评测摘要。第三方数据、机器人资产、Qwen 和跟踪器权重、实验视频、训练缓存独立存放。G1 的两个本地 ONNX 分别为抱箱用的 `checkpoints/g1_sparse5.onnx` 和 O6 操作用的 `checkpoints/g1_o6_grip.onnx`，部署需同时提供同名 YAML。仓库中的 `continuation/effect.npz` 只用于效果预测器消融，当前 `feedback` 不加载它。
 
 ## 运行
 
